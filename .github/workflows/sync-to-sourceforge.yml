@@ -1,0 +1,55 @@
+name: Sincronizza verso SourceForge
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  push-to-svn:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository GitHub
+        uses: actions/checkout@v4
+
+      - name: Installa Subversion e rsync
+        run: sudo apt-get update && sudo apt-get install -y subversion rsync
+
+      - name: Allinea la cartella SVN con GitHub
+        env:
+          SF_USERNAME: ${{ secrets.SF_USERNAME }}
+          SF_PASSWORD: ${{ secrets.SF_PASSWORD }}
+        run: |
+          svn checkout --non-interactive \
+            "https://svn.code.sf.net/p/opensit/code/JavaScript%20projects/maculraster" \
+            /tmp/sf-wc
+
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.svn' \
+            ./ /tmp/sf-wc/
+
+          cd /tmp/sf-wc
+
+          # Registra nuovi file aggiunti su GitHub
+          svn status | sed -n 's/^?       //p' | while IFS= read -r f; do
+            svn add --parents "$f@"
+          done
+
+          # Registra file eliminati su GitHub
+          svn status | sed -n 's/^!       //p' | while IFS= read -r f; do
+            svn delete "$f@"
+          done
+
+          # Esegue il commit solo se ci sono modifiche reali
+          if [ -n "$(svn status)" ]; then
+            svn commit --non-interactive \
+              --username "$SF_USERNAME" \
+              --password "$SF_PASSWORD" \
+              --no-auth-cache \
+              -m "Sincronizzazione automatica da GitHub (${GITHUB_SHA::7})"
+          else
+            echo "Nessuna modifica da inviare a SourceForge."
+          fi
