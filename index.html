@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>maculraster.js — Standalone Raster Library Guide</title>
+    <meta
+      name="description"
+      content="Complete documentation for maculraster.js: overview, capabilities, bundle comparison (.js, .min.js, .global.js), licensing, and full module catalog."
+    />
+    <style>
+      :root {
+        --bg: #f6f8f9;
+        --surface: #ffffff;
+        --surface-soft: #f1f5f7;
+        --border: #dfe5ea;
+        --text: #16202a;
+        --muted: #526272;
+        --faint: #788898;
+        --accent: #0f766e;
+        --accent-dark: #115e59;
+        --accent-soft: #ecfdf5;
+        --code-bg: #0f172a;
+        --code-text: #e2e8f0;
+        --warn-bg: #fffbeb;
+        --warn-border: #fde68a;
+        --warn-text: #92400e;
+        --radius: 8px;
+        --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.88em;
+        background: #edf2f5;
+        padding: 0.12em 0.36em;
+        border-radius: 4px;
+        color: #134e4a;
+      }
+
+      /* Top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        height: 58px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        gap: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        white-space: nowrap;
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        background: var(--accent);
+        color: #fff;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12px;
+        transform: translateY(2px);
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-ver {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--faint);
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn:hover {
+        background: var(--surface-soft);
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-dark);
+        border-color: var(--accent-dark);
+      }
+
+      /* Layout */
+      .layout {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        gap: 32px;
+        padding: 28px 24px 64px;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        position: sticky;
+        top: 82px;
+        align-self: start;
+        max-height: calc(100vh - 104px);
+        overflow-y: auto;
+        padding-right: 8px;
+      }
+
+      .toc-group {
+        margin-bottom: 20px;
+      }
+
+      .toc-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--faint);
+        margin: 0 0 8px;
+      }
+
+      .toc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .toc-list li {
+        margin: 2px 0;
+      }
+
+      .toc-list a {
+        display: block;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 13.5px;
+        color: var(--muted);
+        border-left: 2px solid transparent;
+      }
+
+      .toc-list a:hover {
+        background: var(--surface);
+        color: var(--text);
+        border-left-color: var(--accent);
+        text-decoration: none;
+      }
+
+      .sidebar-meta {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--faint);
+        font-family: var(--mono);
+        line-height: 1.7;
+      }
+
+      /* Main content */
+      .content {
+        min-width: 0;
+      }
+
+      .hero {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 32px;
+        margin-bottom: 24px;
+      }
+
+      .hero-eyebrow {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin-bottom: 10px;
+      }
+
+      .hero h2 {
+        margin: 0 0 12px;
+        font-size: clamp(24px, 3vw, 32px);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 0 22px;
+        color: var(--muted);
+        max-width: 72ch;
+      }
+
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+      }
+
+      .stat-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--faint);
+        font-weight: 600;
+      }
+
+      .stat-value {
+        margin-top: 4px;
+        font-family: var(--mono);
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .stat-sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px 32px;
+        margin-bottom: 24px;
+        scroll-margin-top: 76px;
+      }
+
+      section h2 {
+        margin: 0 0 6px;
+        font-size: 21px;
+        letter-spacing: -0.02em;
+      }
+
+      .section-lead {
+        margin: 0 0 20px;
+        color: var(--muted);
+        font-size: 14.5px;
+      }
+
+      h3 {
+        margin: 22px 0 8px;
+        font-size: 15.5px;
+        letter-spacing: -0.01em;
+      }
+
+      /* Capability grid */
+      .cap-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .cap-card {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 16px;
+        background: #fbfcfd;
+      }
+
+      .cap-card h4 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        color: var(--text);
+      }
+
+      .cap-card p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      /* Tables */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+        text-align: left;
+      }
+
+      thead {
+        background: var(--surface-soft);
+      }
+
+      th {
+        padding: 10px 14px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 10px 14px;
+        border-bottom: 1px solid #edf1f4;
+        vertical-align: top;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      td.mono,
+      th.mono {
+        font-family: var(--mono);
+        font-size: 12.5px;
+      }
+
+      td.num,
+      th.num {
+        text-align: right;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+
+      .callout {
+        margin-top: 16px;
+        padding: 12px 16px;
+        border-radius: 6px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        color: var(--warn-text);
+        font-size: 13.5px;
+      }
+
+      .callout-teal {
+        background: #f0fdfa;
+        border-color: #99f6e4;
+        color: #115e59;
+      }
+
+      /* Code blocks */
+      .code-block {
+        position: relative;
+        margin: 12px 0 18px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--code-bg);
+      }
+
+      .code-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 14px;
+        background: #1e293b;
+        color: #94a3b8;
+        font-family: var(--mono);
+        font-size: 11.5px;
+      }
+
+      .copy-btn {
+        background: transparent;
+        border: 1px solid #334155;
+        color: #cbd5e1;
+        border-radius: 4px;
+        padding: 2px 8px;
+        font-size: 11.5px;
+        font-family: var(--sans);
+        cursor: pointer;
+      }
+
+      .copy-btn:hover {
+        background: #334155;
+        color: #fff;
+      }
+
+      pre {
+        margin: 0;
+        padding: 14px 16px;
+        overflow-x: auto;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--code-text);
+      }
+
+      pre.diagram {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: #1e293b;
+        font-size: 12.5px;
+        line-height: 1.6;
+      }
+
+      /* Module filter & groups */
+      .filter-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+
+      .search-input {
+        width: 100%;
+        max-width: 380px;
+        padding: 8px 12px;
+        font-size: 13.5px;
+        font-family: var(--sans);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--text);
+        outline: none;
+      }
+
+      .search-input:focus {
+        border-color: var(--accent);
+      }
+
+      .filter-count {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--faint);
+      }
+
+      .module-group {
+        margin-bottom: 22px;
+      }
+
+      .module-group:last-child {
+        margin-bottom: 0;
+      }
+
+      .group-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .group-header h3 {
+        margin: 0;
+        font-size: 15px;
+        color: var(--text);
+      }
+
+      .group-path {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--faint);
+      }
+
+      .footer {
+        text-align: center;
+        color: var(--faint);
+        font-size: 12.5px;
+        padding-top: 8px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (max-width: 960px) {
+        .layout {
+          grid-template-columns: 1fr;
+          padding: 18px 16px 48px;
+        }
+        .sidebar {
+          position: static;
+          max-height: none;
+          border-bottom: 1px solid var(--border);
+          padding-bottom: 14px;
+          margin-bottom: 8px;
+        }
+        .stats-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .cap-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero,
+        section {
+          padding: 20px;
+        }
+        .top-actions .btn-secondary {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">MR</span>
+        <h1>maculraster.js</h1>
+        <span class="brand-ver">v1.0.0 · Documentation</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-secondary" href="./maculraster.js" download>maculraster.js</a>
+        <a class="btn btn-secondary" href="./maculraster.global.js" download>maculraster.global.js</a>
+        <a class="btn btn-primary" href="./maculraster.min.js" download>Download .min.js</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="toc-group">
+          <div class="toc-title">Overview</div>
+          <ul class="toc-list">
+            <li><a href="#intro">What is maculraster.js</a></li>
+            <li><a href="#capabilities">Capabilities</a></li>
+            <li><a href="#bundles">Comparing the 3 Bundles</a></li>
+            <li><a href="#examples">Usage Examples</a></li>
+            <li><a href="#architecture">Separation from MaculGIS</a></li>
+            <li><a href="#license">License &amp; Copyright</a></li>
+          </ul>
+        </div>
+
+        <div class="toc-group">
+          <div class="toc-title">Module Catalog</div>
+          <ul class="toc-list">
+            <li><a href="#modules">Search modules</a></li>
+            <li><a href="#grp-core">Core &amp; Models</a></li>
+            <li><a href="#grp-structures">Data Structures</a></li>
+            <li><a href="#grp-utils">Pure Utilities</a></li>
+            <li><a href="#grp-terrain">Terrain Analysis</a></li>
+            <li><a href="#grp-hydro">Hydrology</a></li>
+            <li><a href="#grp-math">Math &amp; Statistics</a></li>
+            <li><a href="#grp-image">Image Processing</a></li>
+            <li><a href="#grp-reclass">Reclassification</a></li>
+            <li><a href="#grp-lighting">Lighting &amp; Visibility</a></li>
+            <li><a href="#grp-distance">Distances &amp; Cost</a></li>
+            <li><a href="#grp-overlay">Overlay &amp; Sampling</a></li>
+            <li><a href="#grp-interp">Creation &amp; Interpolation</a></li>
+            <li><a href="#grp-data">Data &amp; Point Clouds</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar-meta">
+          Zero dependencies<br />
+          82 source modules + index.js<br />
+          119 exported symbols<br />
+          License: Apache-2.0
+        </div>
+      </aside>
+
+      <main class="content">
+        <!-- Hero / Intro -->
+        <div class="hero" id="intro">
+          <div class="hero-eyebrow">Geospatial JavaScript Library · Standalone · Zero Dependencies</div>
+          <h2>Raster analysis, hydrology, and geomorphometry directly in the browser, Web Workers, or Node.js</h2>
+          <p>
+            <strong>maculraster.js</strong> is a pure JavaScript library designed to be distributed online like
+            <em>Leaflet</em> or <em>Turf.js</em>: import it in one line to access terrain analysis (DEM),
+            computational hydrology, raster algebra, spatial interpolation, and statistics with no server, external
+            libraries, DOM, Canvas, or WebAssembly required. It is derived from
+            <a href="https://sourceforge.net/p/opensit/code/HEAD/tree/Projects/OpenJUMP/RasterTools%204.0/RasterTools%20Libraries/rasterTools/" target="_blank" rel="noopener noreferrer">RasterTools 4.0</a>,
+            stripped of all non-Apache-2.0 code and fully decoupled from UI, color palettes, localization, and
+            GeoTIFF I/O.
+          </p>
+
+          <div class="stats-row">
+            <div>
+              <div class="stat-label">Pure modules</div>
+              <div class="stat-value">82</div>
+              <div class="stat-sub">Organized under <code>src/</code></div>
+            </div>
+            <div>
+              <div class="stat-label">Exported symbols</div>
+              <div class="stat-value">119</div>
+              <div class="stat-sub">Consistent public API</div>
+            </div>
+            <div>
+              <div class="stat-label">Minified bundle</div>
+              <div class="stat-value">92.2 KB</div>
+              <div class="stat-sub"><code>maculraster.min.js</code></div>
+            </div>
+            <div>
+              <div class="stat-label">Runtime deps</div>
+              <div class="stat-value">0</div>
+              <div class="stat-sub">Browser, Worker, Node</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capabilities -->
+        <section id="capabilities">
+          <h2>What maculraster.js can do</h2>
+          <p class="section-lead">
+            The library operates on georeferenced numeric grids (<code>RasterGrid</code> backed by
+            <code>TypedArray</code>) and covers the full client-side environmental and topographic analysis workflow.
+          </p>
+
+          <div class="cap-grid">
+            <div class="cap-card">
+              <h4>Morphometry &amp; terrain</h4>
+              <p>
+                Slope, aspect, local curvatures, 3D real surface area (CRS-aware for <code>EPSG:3857</code>,
+                <code>EPSG:4326</code>, and projected CRS), topographic indices (TPI, TRI, TWI, SPI), hypsometric
+                curves, spectral indices (NDVI, NDWI, VARI, EVI, MSAVI2, OSAVI), and landform classification
+                (Weiss 6/10, ModLindsay, Wood, Dikau, Pennock, Herrington).
+              </p>
+            </div>
+            <div class="cap-card">
+              <h4>Watershed hydrology</h4>
+              <p>
+                Depression removal (Priority-Flood), stream burn-in reconditioning, D8/MFD flow direction, flow
+                accumulation (including SCA), channel network and main stream extraction, watershed delineation,
+                flow distances, isochrones, hydrologic indices, and pour-point snapping.
+              </p>
+            </div>
+            <div class="cap-card">
+              <h4>Algebra &amp; statistics</h4>
+              <p>
+                Safe expression parser (no <code>eval</code>) with <code>trunc(x, d)</code>, multi-layer raster
+                algebra, normalization/scaling, clean-room OLS linear regression, descriptive statistics, pure JSON
+                cross-tabulation (ready for web UIs), and grid correlation.
+              </p>
+            </div>
+            <div class="cap-card">
+              <h4>Interpolation &amp; surfaces</h4>
+              <p>
+                Continuous surface reconstruction from scattered points using IDW, Nearest Neighbour, Delaunay
+                triangulation, and Thin-Plate Spline (TPS with a <code>maxPoints = 500</code> safety guard), plus
+                spatial density estimation.
+              </p>
+            </div>
+            <div class="cap-card">
+              <h4>Filters, overlay &amp; visibility</h4>
+              <p>
+                Hillshade, single/multiple viewshed, Euclidean/weighted/Chamfer distances, cost analysis and
+                least-cost pathways, focal statistics, Gaussian blur, hole filling, resampling, mosaicking, and
+                zonal statistics over raster zones or polygons.
+              </p>
+            </div>
+            <div class="cap-card">
+              <h4>Reclassification &amp; point clouds</h4>
+              <p>
+                Reclassification via plain serializable rule objects
+                (<code>{ min, max, newValue, label, color }</code>), equal-interval and quantile breaks, CSV table
+                parsing, binary ASPRS LAS reading (via native <code>DataView</code>), and ASCII XYZ/grid parsers.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-teal">
+            <strong>Intentionally excluded:</strong> <code>maculraster.js</code> does not include GeoTIFF parsers,
+            color ramps, Canvas/Leaflet rendering, IT/EN translations, UI components, or a 3D viewer. This keeps it
+            compact, fast, and independent of any host framework or application.
+          </div>
+        </section>
+
+        <!-- Comparing the 3 bundles -->
+        <section id="bundles">
+          <h2>Comparing <code>maculraster.js</code>, <code>maculraster.min.js</code>, and <code>maculraster.global.js</code></h2>
+          <p class="section-lead">
+            All three files contain the exact same code and the same <strong>119 exports</strong>, packaged in
+            different formats depending on how you load them.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Module Format</th>
+                  <th class="num">Size</th>
+                  <th>Usage</th>
+                  <th>When to choose it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono"><strong>maculraster.js</strong></td>
+                  <td>ES Module (readable)</td>
+                  <td class="num">190.4 KB<br /><span style="color:var(--faint)">194 997 B</span></td>
+                  <td class="mono">import { ... } from './maculraster.js'</td>
+                  <td>
+                    Local development, browser debugging, inspecting the bundled source, or inclusion in projects
+                    that perform their own final bundling/minification.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>maculraster.min.js</strong></td>
+                  <td>ES Module (minified)</td>
+                  <td class="num">92.2 KB<br /><span style="color:var(--faint)">94 462 B</span></td>
+                  <td class="mono">import { ... } from './maculraster.min.js'</td>
+                  <td>
+                    <strong>Recommended for modern production</strong> (ESM apps, Web Workers, Node.js, CDNs such as
+                    jsDelivr or unpkg). Cuts file size by ~52% while keeping standard imports.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>maculraster.global.js</strong></td>
+                  <td>Global IIFE (minified)</td>
+                  <td class="num">92.7 KB<br /><span style="color:var(--faint)">94 966 B</span></td>
+                  <td class="mono">&lt;script src="..."&gt;&lt;/script&gt;<br />→ <code>window.MaculRaster</code></td>
+                  <td>
+                    Classic HTML pages without a bundler or legacy <em>Leaflet</em>-style scripts
+                    (<code>L.*</code> → <code>MaculRaster.*</code>). Exposes a single global namespace on the page.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <strong>In short:</strong> use <code>maculraster.min.js</code> for modern apps and Web Workers; use
+            <code>maculraster.js</code> when you want to read or debug the code; use
+            <code>maculraster.global.js</code> to load the library with a classic <code>&lt;script&gt;</code> tag
+            like Leaflet. For maximum tree-shaking with Vite, Rollup, or esbuild, import directly from
+            <code>./src/index.js</code>.
+          </div>
+        </section>
+
+        <!-- Usage Examples -->
+        <section id="examples">
+          <h2>Usage examples</h2>
+          <p class="section-lead">Three quick ways to integrate the library into a web page or JS module.</p>
+
+          <h3>1. ES Module (<code>maculraster.min.js</code> or <code>maculraster.js</code>)</h3>
+          <div class="code-block">
+            <div class="code-head">
+              <span>JavaScript — ESM / Web Worker / Node.js</span>
+              <button type="button" class="copy-btn" data-copy="ex-esm">Copy</button>
+            </div>
+            <pre id="ex-esm">import {
+  RasterGrid,
+  computeSlope,
+  computeHillShade,
+  computeFlowDirection,
+  computeFlowAccumD8,
+  evaluateRasterAlgebra,
+} from './maculraster.min.js';
+
+// Create a DEM grid (projected UTM coordinates, 10 m resolution)
+const dem = RasterGrid.fromEnvelope(
+  { minX: 500000, minY: 4500000, maxX: 501000, maxY: 4501000 },
+  10,
+  -9999
+);
+dem.crs = 'EPSG:32632';
+
+// Morphometric and hydrologic analysis
+const slope = computeSlope(dem, { units: 'degrees' });
+const shade = computeHillShade(dem, { azimuth: 315, altitude: 45 });
+const fdir = computeFlowDirection(dem);
+const facc = computeFlowAccumD8(fdir);
+
+// Safe raster algebra (no eval), including trunc(x, d)
+const steep = evaluateRasterAlgebra('a > 20 ? trunc(a, 1) : -9999', { a: slope });</pre>
+          </div>
+
+          <h3>2. Classic Leaflet-style script (<code>maculraster.global.js</code>)</h3>
+          <div class="code-block">
+            <div class="code-head">
+              <span>HTML — Global window.MaculRaster variable</span>
+              <button type="button" class="copy-btn" data-copy="ex-global">Copy</button>
+            </div>
+            <pre id="ex-global">&lt;script src="./maculraster.global.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const { VERSION, RasterGrid, computeSlope } = window.MaculRaster;
+  console.log('maculraster v' + VERSION);
+
+  const dem = RasterGrid.fromEnvelope(
+    { minX: 0, minY: 0, maxX: 100, maxY: 100 },
+    10,
+    -9999
+  );
+  const slope = computeSlope(dem, { units: 'degrees' });
+&lt;/script&gt;</pre>
+          </div>
+
+          <h3>3. Notes on CRS and slope</h3>
+          <p style="margin:0;color:var(--muted);font-size:14px;">
+            To obtain accurate degree values from <code>computeSlope</code>, <code>computeHillShade</code>, and
+            terrain derivatives, always set <code>dem.crs</code> (e.g., <code>'EPSG:32632'</code> for projected
+            meters, <code>'EPSG:3857'</code> for Web Mercator, or <code>'EPSG:4326'</code> for geographic degrees):
+            <code>zConvFactor(envelope, crs)</code> and <code>RasterLayer.getArea()</code> automatically apply the
+            correct vertical and areal scale factors.
+          </p>
+        </section>
+
+        <!-- Two-tier architecture -->
+        <section id="architecture">
+          <h2>Separation from <code>maculgis-raster</code></h2>
+          <p class="section-lead">
+            <code>maculraster.js</code> is the reusable algorithmic engine; MaculGIS-specific host infrastructure
+            lives in a separate companion package (<code>maculgis-raster/</code>).
+          </p>
+
+          <pre class="diagram">MaculGIS App (Toolbar, Map, Native GeoTIFF)
+        │
+        ▼   createMaculGisBridge(hostApi)
+maculgis-raster/  (host infrastructure)
+  ├── registry/ToolRegistry.js        → parameter schemas, categories, algebra presets
+  ├── workers/rasterWorker*.js        → zero-copy off-thread execution + AbortSignal
+  ├── adapters/RasterSourceAdapter.js → Terrain-RGB / Terrarium / external buffer DEM decoding
+  ├── adapters/MaculGisBridge.js      → decoupled contract with MaculGIS
+  ├── render/ColorSchemes.js          → color palettes and ramps
+  ├── render/Symbology.js             → symbology and JSON legends
+  ├── render/GridRenderer.js          → RasterGrid → RGBA / ImageData conversion
+  ├── utils/SnapTransformer.js        → auxiliary geometry snapping
+  └── i18n/                           → IT / EN / ZH-CN dictionaries
+        │
+        ▼   import { ... } from '../maculraster/maculraster.js'
+maculraster.js    (this library — pure, portable, zero dependencies)</pre>
+        </section>
+
+        <!-- License & Copyright -->
+        <section id="license">
+          <h2>License &amp; Copyright</h2>
+          <p class="section-lead">
+            Distributed under the <strong>Apache License, Version 2.0</strong> (see the verbatim
+            <a href="./LICENSE"><code>LICENSE</code></a> file included in the package).
+          </p>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:14px;">
+            <strong>Copyright 2026 Giuseppe Aruta.</strong> Derived from
+            <a href="https://sourceforge.net/p/opensit/code/HEAD/tree/Projects/OpenJUMP/RasterTools%204.0/RasterTools%20Libraries/rasterTools/" target="_blank" rel="noopener noreferrer">RasterTools 4.0</a>,
+            stripped of all non-Apache-2.0 code.
+          </p>
+          <ul style="margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.7;">
+            <li><strong><code>src/structures/KdTree.js</code></strong> — inspired by the permissive k-d tree design (<code>Copyright 2009 Rednaxela</code>, zlib-style license, compatible with Apache 2.0).</li>
+            <li><strong><code>src/algorithms/math/statistics/LinearRegression.js</code></strong> — clean-room OLS implementation under <code>SPDX-License-Identifier: Apache-2.0</code>.</li>
+            <li><strong><code>src/algorithms/data/LASReader.js</code></strong> — implemented directly against the public ASPRS LAS specification using native <code>ArrayBuffer</code> / <code>DataView</code>.</li>
+            <li><strong><code>src/structures/BooleanBitArray2D.js</code></strong> — native <code>Uint8Array</code> bitset implementation.</li>
+            <li><strong><code>src/algorithms/math/statistics/StatisticsMath.js</code></strong> — pure re-export wrapper over the native <code>src/core/stats.js</code> module.</li>
+            <li><strong>No GPL / OpenJUMP / JTS / JEP code</strong> is included in this library.</li>
+          </ul>
+        </section>
+
+        <!-- Full Module Catalog -->
+        <section id="modules">
+          <h2>Full module catalog (<code>src/</code>)</h2>
+          <p class="section-lead">
+            Overview of all <strong>82 modules</strong> that make up <code>maculraster.js</code>, plus the entry point
+            <code>src/index.js</code>. Use the search bar to filter by name or capability.
+          </p>
+
+          <div class="filter-bar">
+            <input
+              id="module-search"
+              type="search"
+              class="search-input"
+              placeholder="Search module, algorithm, or description (e.g. slope, watershed, IDW)..."
+              aria-label="Search maculraster modules"
+            />
+            <span id="filter-count" class="filter-count">83 files displayed</span>
+          </div>
+
+          <!-- Core & Models -->
+          <div class="module-group" id="grp-core">
+            <div class="group-header">
+              <h3>Core &amp; Models</h3>
+              <span class="group-path">src/core/ · src/model/ · src/converter/ · src/index.js</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>File</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono">src/index.js</td><td>Barrel entry point exporting <code>VERSION</code> and all 119 public symbols of the library.</td></tr>
+                  <tr><td class="mono">src/core/RasterGrid.js</td><td>Core <code>TypedArray</code>-backed data structure (2D/multi-band grid, <code>envelope</code>, <code>noData</code>, <code>crs</code>, stats, and <code>fromEnvelope</code> / <code>like</code> factories).</td></tr>
+                  <tr><td class="mono">src/core/matrix.js</td><td>Pure linear algebra: linear system solver, least squares, and matrix inversion (used by regression and splines).</td></tr>
+                  <tr><td class="mono">src/core/stats.js</td><td>Shared core statistical functions (mean, variance, standard deviation, percentiles, min/max).</td></tr>
+                  <tr><td class="mono">src/core/window.js</td><td>Centralized 3×3 moving window and Horn derivatives shared by slope, aspect, curvature, and hillshade.</td></tr>
+                  <tr><td class="mono">src/model/HydroCell.js</td><td>Hydrologic cell model and binary priority queue <code>MinHeap</code> for Priority-Flood and cost analysis.</td></tr>
+                  <tr><td class="mono">src/model/PriorityGridCell.js</td><td>Sortable grid cell representation for depression filling and shortest-path algorithms.</td></tr>
+                  <tr><td class="mono">src/model/RasterLayer.js</td><td>D8 directional constants (<code>DIR_DX</code>, <code>DIR_DY</code>, ArcGIS/QGIS encodings, opposites), CRS-aware <code>getArea()</code>, and operational wrapper over <code>RasterGrid</code>.</td></tr>
+                  <tr><td class="mono">src/converter/WorldGridConverter.js</td><td>Bidirectional conversion between world coordinates (X, Y) and grid indices (column, row).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Data Structures -->
+          <div class="module-group" id="grp-structures">
+            <div class="group-header">
+              <h3>Data Structures</h3>
+              <span class="group-path">src/structures/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/structures/BooleanBitArray2D.js</td><td>Compact 1-bit-per-cell boolean matrix on native <code>Uint8Array</code> for visited masks in large hydrologic rasters.</td></tr>
+                  <tr><td class="mono">src/structures/KdTree.js</td><td>Spatial k-d tree with Euclidean, weighted Euclidean, Manhattan, Chebyshev, and Chamfer metrics for fast nearest-neighbour search.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pure Utilities -->
+          <div class="module-group" id="grp-utils">
+            <div class="group-header">
+              <h3>Pure Utilities</h3>
+              <span class="group-path">src/utils/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/utils/DataUtils.js</td><td>Numeric raster inspection: unique value count, histogram, plain class tables (no colors), binary/negative/fractional tests.</td></tr>
+                  <tr><td class="mono">src/utils/MathUtils.js</td><td>Auxiliary math helpers, angle conversions, and clamping.</td></tr>
+                  <tr><td class="mono">src/utils/RasterUtils.js</td><td>Grid support helpers, spatial consistency checks, CRS detection (<code>isWebMercatorCrs</code>, <code>isGeographicCrs</code>), and vertical scale factor <code>zConvFactor</code>.</td></tr>
+                  <tr><td class="mono">src/utils/StringUtils.js</td><td>Lightweight text parsing and line splitting helpers for ASCII/CSV imports.</td></tr>
+                  <tr><td class="mono">src/utils/VectorUtils.js</td><td>Pure geometric helpers for points, bounding boxes, and polygons (e.g., point-in-polygon for zonal statistics).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Terrain Analysis -->
+          <div class="module-group" id="grp-terrain">
+            <div class="group-header">
+              <h3>Terrain Analysis &amp; Geomorphometry</h3>
+              <span class="group-path">src/algorithms/terrain/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/terrain/derivates/PrimaryDerivatesAlgorithm.js</td><td>Computes slope (<code>computeSlope</code> in degrees/percent/radians) and aspect (<code>computeAspect</code>).</td></tr>
+                  <tr><td class="mono">src/algorithms/terrain/derivates/LocalMorphometryAlgorithm.js</td><td>Second-order derivatives and local curvatures (profile, plan, tangential, mean, Gaussian).</td></tr>
+                  <tr><td class="mono">src/algorithms/terrain/derivates/RealAreaAlgorithm.js</td><td>Computes real 3D surface area per cell accounting for local slope.</td></tr>
+                  <tr><td class="mono">src/algorithms/terrain/indices/TopographicIndicesAlgorithm.js</td><td>Geomorphologic indices: TPI, TRI, roughness, Topographic Wetness Index (TWI), Stream Power Index (SPI), etc.</td></tr>
+                  <tr><td class="mono">src/algorithms/terrain/landformclassification/LandformClassificationAlgorithm.js</td><td>Landform classification (Wood, Dikau, Pennock, Herrington, and merged <strong>ModLindsay</strong>).</td></tr>
+                  <tr><td class="mono">src/algorithms/terrain/landformclassification/WeissClassificationAlgorithm.js</td><td>Weiss 6- and 10-class landform classification based on multi-scale TPI and slope.</td></tr>
+                  <tr><td class="mono">src/algorithms/terrain/tools/HypsometricAlgorithm.js</td><td>Computes the DEM hypsometric curve and hypsometric integral.</td></tr>
+                  <tr><td class="mono">src/algorithms/terrain/bandArithmetics/BandArithmeticIndicesAlgorithm.js</td><td>Multi-band spectral indices: NDVI, NDWI, VARI, EVI, MSAVI2, OSAVI, and normalized ratios.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Hydrology -->
+          <div class="module-group" id="grp-hydro">
+            <div class="group-header">
+              <h3>Computational Hydrology</h3>
+              <span class="group-path">src/algorithms/hydrology/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/hydrology/hydroCore.js</td><td>Shared hydrologic helpers: neighbor distances, steepest-descent directions, and upstream traversal.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/RemoveSinksAlgorithm.js</td><td>Depression removal and filling (sinks) via Priority-Flood for hydrologically consistent DEMs.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/FindOutletsAndSinksAlgorithm.js</td><td>Automatically detects sink and outlet cells.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/ReconditioningDEMAlgorithm.js</td><td>Stream burn-in hydro-conditioning of a DEM.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/FlowDirectionAlgorithm.js</td><td>D8 flow direction computation (QGIS / ArcGIS / degrees encodings).</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/FlowAccumD8Algorithm.js</td><td>D8 flow accumulation (upslope cell count or contributing area).</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/FlowAccumMFDAlgorithm.js</td><td>Multiple Flow Direction (MFD) accumulation proportional to slope, including Specific Catchment Area (SCA).</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/ChannelNetworkAlgorithm.js</td><td>Channel network extraction from flow accumulation and minimum drainage threshold.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/FindMainStreamsAlgorithm.js</td><td>Main stream identification along the longest or highest-accumulation path.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/WatershedsAlgorithm.js</td><td>Watershed delineation draining to one or more pour points.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/ElementsByOutletsAlgorithm.js</td><td>Subbasin or hydrologic element extraction linked to specific outlets.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/WatershedByRiversAlgorithm.js</td><td>Basin and subbasin partitioning for each branch of the channel network.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/DistanceToAllOutletsAlgorithm.js</td><td>Unified <code>computeFlowDistance</code> helper computing downstream flow distance to all outlets.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/DistanceToOutletAlgorithm.js</td><td>Flow distance to a single selected outlet (delegates to <code>computeFlowDistance</code>).</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/DistancesToChannelNetworkAlgorithm.js</td><td>Horizontal and vertical hydrologic distance from each cell to the nearest channel.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/HydrologicIndicesAlgorithm.js</td><td>Basin morphometric and hydrologic parameters (mean slope, main stem length, form factor, etc.).</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/IsochronesUtils.js</td><td>Time-of-concentration equations (<code>TC_EQUATIONS</code>: Giandotti, Kirpich, Chow, FAA, etc.).</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/IsochronesAlgorithm.js</td><td>Generates flow-time isochrone rasters.</td></tr>
+                  <tr><td class="mono">src/algorithms/hydrology/SnapPourPointsAlgorithm.js</td><td>Snaps pour points to the highest-accumulation cell within a tolerance radius.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Math & Statistics -->
+          <div class="module-group" id="grp-math">
+            <div class="group-header">
+              <h3>Math &amp; Statistics</h3>
+              <span class="group-path">src/algorithms/math/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/math/ExpressionParser.js</td><td>Safe expression parser (shunting-yard / AST, zero <code>eval</code>) with logical/arithmetic operators, ternary, and math functions including <code>trunc(x, d)</code>.</td></tr>
+                  <tr><td class="mono">src/algorithms/math/RasterAlgebraAlgorithm.js</td><td>Evaluates expressions cell-by-cell across one or more rasters with automatic <code>noData</code> propagation.</td></tr>
+                  <tr><td class="mono">src/algorithms/math/RasterScalingAlgorithm.js</td><td>Linear rescaling and normalization of raster values to a target min/max range.</td></tr>
+                  <tr><td class="mono">src/algorithms/math/statistics/LinearRegression.js</td><td>Clean-room ordinary least-squares (OLS) linear regression (slope, intercept, R², prediction, standard errors).</td></tr>
+                  <tr><td class="mono">src/algorithms/math/statistics/StatisticsMath.js</td><td>Unified re-export over the native <code>src/core/stats.js</code> statistical module.</td></tr>
+                  <tr><td class="mono">src/algorithms/math/statistics/StatisticsCoefficients.js</td><td>Correlation, covariance, kappa/agreement coefficients, and map comparison indices.</td></tr>
+                  <tr><td class="mono">src/algorithms/math/statistics/StatisticAlgorithm.js</td><td>Global raster statistics, paired t-test, and pure JSON <strong>cross-tabulation</strong> (<code>{ classesA, classesB, matrix, total }</code>).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Image Processing -->
+          <div class="module-group" id="grp-image">
+            <div class="group-header">
+              <h3>Image Processing &amp; Resampling</h3>
+              <span class="group-path">src/algorithms/imageprocessing/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/imageprocessing/GaussianBlur.js</td><td>Separable 1D Gaussian kernel and 2D blur with border and NoData handling.</td></tr>
+                  <tr><td class="mono">src/algorithms/imageprocessing/SmoothAlgorithm.js</td><td>Raster smoothing via Gaussian, moving-average, or local least-squares filters.</td></tr>
+                  <tr><td class="mono">src/algorithms/imageprocessing/FocalStatisticsAlgorithm.js</td><td>Moving-window focal statistics (mean, median, min, max, std. dev., sum, range).</td></tr>
+                  <tr><td class="mono">src/algorithms/imageprocessing/RemoveHolesAlgorithm.js</td><td>Iterative filling of interior NoData holes by interpolating valid neighbors.</td></tr>
+                  <tr><td class="mono">src/algorithms/imageprocessing/CropToValidDataAlgorithm.js</td><td>Automatically trims outer margins composed exclusively of NoData cells.</td></tr>
+                  <tr><td class="mono">src/algorithms/imageprocessing/CreateColourCompositeAlgorithm.js</td><td>Combines 3 distinct raster bands into a single RGB composite <code>RasterGrid</code>.</td></tr>
+                  <tr><td class="mono">src/algorithms/imageprocessing/SplitColourCompositeAlgorithm.js</td><td>Splits a multi-band composite raster into individual single-band layers.</td></tr>
+                  <tr><td class="mono">src/algorithms/imageprocessing/ResampleInterpolation.js</td><td>Continuous sampling methods (nearest neighbour, bilinear, bicubic).</td></tr>
+                  <tr><td class="mono">src/algorithms/imageprocessing/ResampleExtensionAlgorithm.js</td><td>Adjusts a raster to a new geographic extent (crop/padding).</td></tr>
+                  <tr><td class="mono">src/algorithms/imageprocessing/ResampleResolutionAlgorithm.js</td><td>Changes raster spatial resolution (cell size) via resampling.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Reclassification -->
+          <div class="module-group" id="grp-reclass">
+            <div class="group-header">
+              <h3>Reclassification</h3>
+              <span class="group-path">src/algorithms/reclasstools/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/reclasstools/ReclassAlgorithm.js</td><td>Applies serializable rules <code>{ min, max, newValue, label, color }</code>, generates equal-interval or quantile breaks (no built-in palettes), and parses CSV lookup tables.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Lighting & Visibility -->
+          <div class="module-group" id="grp-lighting">
+            <div class="group-header">
+              <h3>Lighting &amp; Visibility</h3>
+              <span class="group-path">src/algorithms/lightning/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/lightning/HillShadeAlgorithm.js</td><td>Generates shaded relief (hillshade) from solar azimuth, altitude, and Z exaggeration factor.</td></tr>
+                  <tr><td class="mono">src/algorithms/lightning/VisibilityAlgorithm.js</td><td>Single and multiple observer viewshed analysis with configurable observer/target heights.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Distances & Cost -->
+          <div class="module-group" id="grp-distance">
+            <div class="group-header">
+              <h3>Distances &amp; Cost Analysis</h3>
+              <span class="group-path">src/algorithms/distance/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/distance/DistancesAlgorithm.js</td><td>Distance maps (Euclidean, Manhattan, Chebyshev, Chamfer) from source cells.</td></tr>
+                  <tr><td class="mono">src/algorithms/distance/CostAnalysisAlgorithm.js</td><td>Accumulated cost distance over a friction surface using Dijkstra / <code>MinHeap</code>.</td></tr>
+                  <tr><td class="mono">src/algorithms/distance/CostPathwayAlgorithm.js</td><td>Traces the least-cost pathway between origin and destination.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Overlay & Sampling -->
+          <div class="module-group" id="grp-overlay">
+            <div class="group-header">
+              <h3>Overlay &amp; Sampling</h3>
+              <span class="group-path">src/algorithms/overlaytools/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/overlaytools/CropRasterAlgorithm.js</td><td>Crops a raster to a bounding box or polygon mask.</td></tr>
+                  <tr><td class="mono">src/algorithms/overlaytools/DataOverlayAlgorithm.js</td><td>Logical/arithmetic multi-layer combination (union, intersection, mask, overlay).</td></tr>
+                  <tr><td class="mono">src/algorithms/overlaytools/SampleAlgorithm.js</td><td>Samples raster values at a set of point coordinates.</td></tr>
+                  <tr><td class="mono">src/algorithms/overlaytools/DrapeAlgorithm.js</td><td>Assigns DEM elevation (Z) values to 2D coordinates, lines, or polygons.</td></tr>
+                  <tr><td class="mono">src/algorithms/overlaytools/MosaicAlgorithm.js</td><td>Merges adjacent or overlapping rasters into a single continuous grid.</td></tr>
+                  <tr><td class="mono">src/algorithms/overlaytools/WeightedLayersAlgorithm.js</td><td>Multi-criteria overlay via normalized weighted sum across multiple thematic layers.</td></tr>
+                  <tr><td class="mono">src/algorithms/overlaytools/ZonalStatisticsAlgorithm.js</td><td>Aggregated zonal statistics grouped by a zone raster or vector polygons.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Creation & Interpolation -->
+          <div class="module-group" id="grp-interp">
+            <div class="group-header">
+              <h3>Raster Creation &amp; Interpolation</h3>
+              <span class="group-path">src/algorithms/rastercreation/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/rastercreation/DensityAlgorithm.js</td><td>Spatial density estimation (kernel/count) from scattered points.</td></tr>
+                  <tr><td class="mono">src/algorithms/rastercreation/interpolation/DelaunayTriangulationUtils.js</td><td>Delaunay triangulation (Bowyer-Watson) and barycentric coordinate helpers.</td></tr>
+                  <tr><td class="mono">src/algorithms/rastercreation/interpolation/DelaunayTriangulationAlgorithm.js</td><td>Linear TIN interpolation over Delaunay triangles to generate a continuous raster.</td></tr>
+                  <tr><td class="mono">src/algorithms/rastercreation/interpolation/IDWInterpolationAlgorithm.js</td><td>Inverse Distance Weighting (IDW) with configurable exponent and search radius/neighbors.</td></tr>
+                  <tr><td class="mono">src/algorithms/rastercreation/interpolation/NearestNeighbourAlgorithm.js</td><td>Nearest-neighbour interpolation (rasterized Voronoi tessellation).</td></tr>
+                  <tr><td class="mono">src/algorithms/rastercreation/interpolation/SplineInterpolationAlgorithm.js</td><td>Thin-Plate Spline (TPS) for smooth surfaces; includes a <code>maxPoints = 500</code> safety guard to prevent main-thread stalls (O(n³) complexity).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Data & Point Clouds -->
+          <div class="module-group" id="grp-data">
+            <div class="group-header">
+              <h3>Data &amp; Point Clouds</h3>
+              <span class="group-path">src/algorithms/data/</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">src/algorithms/data/LASReader.js</td><td>Reads binary LiDAR LAS headers and point records per the public ASPRS LAS spec using native <code>ArrayBuffer</code> / <code>DataView</code>.</td></tr>
+                  <tr><td class="mono">src/algorithms/data/ImportCloudASCIIAlgorithm.js</td><td>Parses text-based XYZ/CSV point clouds.</td></tr>
+                  <tr><td class="mono">src/algorithms/data/ImportCloudBinaryAlgorithm.js</td><td>Converts LAS point clouds read via <code>LASReader</code> into arrays/grids for DEM interpolation.</td></tr>
+                  <tr><td class="mono">src/algorithms/data/ImportRasterDataAlgorithm.js</td><td>Parses Esri ASCII Grid (<code>.asc</code>) and simple text raster formats.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <div class="footer">
+          maculraster.js v1.0.0 · Apache License 2.0 · Standalone pure JavaScript raster analysis library · Offline-ready documentation
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // Copy-to-clipboard buttons
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-copy');
+          const el = targetId ? document.getElementById(targetId) : null;
+          if (!el) return;
+          const text = el.textContent || '';
+          navigator.clipboard?.writeText(text).then(() => {
+            const prev = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = prev; }, 1600);
+          });
+        });
+      });
+
+      // Instant module filter
+      const search = document.getElementById('module-search');
+      const countEl = document.getElementById('filter-count');
+      const groups = Array.from(document.querySelectorAll('.module-group'));
+
+      function applyFilter() {
+        const q = (search.value || '').trim().toLowerCase();
+        let visible = 0;
+        groups.forEach((group) => {
+          const rows = Array.from(group.querySelectorAll('tbody tr'));
+          let groupVisible = 0;
+          rows.forEach((row) => {
+            const match = !q || (row.textContent || '').toLowerCase().includes(q);
+            row.classList.toggle('hidden', !match);
+            if (match) {
+              groupVisible++;
+              visible++;
+            }
+          });
+          group.classList.toggle('hidden', groupVisible === 0);
+        });
+        countEl.textContent = q
+          ? `${visible} matching files`
+          : `${visible} files displayed`;
+      }
+
+      search.addEventListener('input', applyFilter);
+      applyFilter();
+    </script>
+  </body>
+</html>

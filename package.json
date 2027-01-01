@@ -1,0 +1,45 @@
+{
+  "name": "maculraster",
+  "version": "1.0.0",
+  "description": "Zero-dependency pure JavaScript raster analysis library (terrain, hydrology, algebra, interpolation, focal/zonal stats) for browser, Web Workers, and Node.js.",
+  "type": "module",
+  "main": "./maculraster.js",
+  "module": "./maculraster.js",
+  "browser": "./maculraster.min.js",
+  "unpkg": "./maculraster.global.js",
+  "jsdelivr": "./maculraster.min.js",
+  "exports": {
+    ".": {
+      "import": "./maculraster.js",
+      "default": "./maculraster.js"
+    },
+    "./min": "./maculraster.min.js",
+    "./global": "./maculraster.global.js",
+    "./src/*": "./src/*"
+  },
+  "files": [
+    "maculraster.js",
+    "maculraster.min.js",
+    "maculraster.global.js",
+    "src",
+    "README.md",
+    "LICENSE",
+    "catalog.json"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "gis",
+    "raster",
+    "dem",
+    "hydrology",
+    "terrain",
+    "geospatial",
+    "slope",
+    "hillshade",
+    "watershed",
+    "interpolation",
+    "idw"
+  ],
+  "license": "Apache-2.0",
+  "dependencies": {}
+}
