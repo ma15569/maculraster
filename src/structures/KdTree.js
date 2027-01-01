@@ -1,9 +1,6 @@
 /**
- * SPDX-License-Identifier: Apache-2.0
- * Copyright 2026 Giuseppe Aruta
- *
- * KdTree.js — albero k-dimensionale per ricerche spaziali nearest-neighbor/range
- * (ispirato allo schema permissivo KdTree, Copyright 2009 Rednaxela, licenza zlib-style).
+ * KdTree.js
+ * Porting di externalLibs.whitebox.structures.KdTree
  * Supporta metriche: SqrEuclid, WeightedSqrEuclid, Manhattan, WeightedManhattan, Chamfer, Chebyshev.
  */
 

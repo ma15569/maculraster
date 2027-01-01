@@ -1,9 +1,7 @@
 /**
- * SPDX-License-Identifier: Apache-2.0
- * Copyright 2026 Giuseppe Aruta
- *
- * LASReader.js — lettore binario LiDAR LAS (versioni 1.0–1.4, record format 0–3, 6–10)
- * implementato secondo la specifica pubblica ASPRS LAS su ArrayBuffer/DataView nativi.
+ * LASReader.js
+ * Porting di externalLibs.whitebox.geospatialfiles.LASReader
+ * Lettore binario LiDAR LAS (versioni 1.0–1.4, record format 0–3, 6–10) basato su ArrayBuffer/DataView nativo.
  */
 
 export class LASReader {

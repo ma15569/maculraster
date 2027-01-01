@@ -4520,70 +4520,48 @@ function scaleRaster(grid, method = "normalize", { newMin = 0, newMax = 1, lambd
 // public/maculraster/src/algorithms/math/statistics/LinearRegression.js
 var LinearRegression = class {
   /**
-   * @param {ArrayLike<number>} x Variabile indipendente
-   * @param {ArrayLike<number>} y Variabile dipendente
+   * @param {number[]} x
+   * @param {number[]} y
    */
   constructor(x, y) {
-    if (!x || !y || x.length !== y.length) {
-      throw new Error("Gli array x e y devono avere la stessa lunghezza.");
+    if (x.length !== y.length) throw new Error("Gli array x e y devono avere la stessa lunghezza.");
+    const n = x.length;
+    this.n = n;
+    let sumx = 0, sumy = 0;
+    for (let i = 0; i < n; i++) {
+      sumx += x[i];
+      sumy += y[i];
     }
-    const count = x.length;
-    this.n = count;
-    if (count === 0) {
-      this.slope = NaN;
-      this.intercept = NaN;
-      this.r2 = NaN;
-      this._residualVar = NaN;
-      this._slopeVar = NaN;
-      this._interceptVar = NaN;
-      return;
+    const xbar = sumx / n;
+    const ybar = sumy / n;
+    let xxbar = 0, yybar = 0, xybar = 0;
+    for (let i = 0; i < n; i++) {
+      xxbar += (x[i] - xbar) * (x[i] - xbar);
+      yybar += (y[i] - ybar) * (y[i] - ybar);
+      xybar += (x[i] - xbar) * (y[i] - ybar);
     }
-    let meanX = 0;
-    let meanY = 0;
-    for (let i = 0; i < count; i++) {
-      meanX += x[i];
-      meanY += y[i];
+    this.slope = xxbar !== 0 ? xybar / xxbar : 0;
+    this.intercept = ybar - this.slope * xbar;
+    let rss = 0, ssr = 0;
+    for (let i = 0; i < n; i++) {
+      const fit2 = this.slope * x[i] + this.intercept;
+      rss += (fit2 - y[i]) * (fit2 - y[i]);
+      ssr += (fit2 - ybar) * (fit2 - ybar);
     }
-    meanX /= count;
-    meanY /= count;
-    let sumXX = 0;
-    let sumYY = 0;
-    let sumXY = 0;
-    for (let i = 0; i < count; i++) {
-      const dx = x[i] - meanX;
-      const dy = y[i] - meanY;
-      sumXX += dx * dx;
-      sumYY += dy * dy;
-      sumXY += dx * dy;
-    }
-    this.slope = sumXX !== 0 ? sumXY / sumXX : 0;
-    this.intercept = meanY - this.slope * meanX;
-    let residualSumSq = 0;
-    let explainedSumSq = 0;
-    for (let i = 0; i < count; i++) {
-      const predicted = this.intercept + this.slope * x[i];
-      const err = y[i] - predicted;
-      const dev = predicted - meanY;
-      residualSumSq += err * err;
-      explainedSumSq += dev * dev;
-    }
-    const dof = count - 2;
-    this.r2 = sumYY !== 0 ? explainedSumSq / sumYY : 0;
-    this._residualVar = dof > 0 ? residualSumSq / dof : NaN;
-    this._slopeVar = sumXX !== 0 ? this._residualVar / sumXX : NaN;
-    this._interceptVar = sumXX !== 0 ? this._residualVar / count + meanX * meanX * this._slopeVar : NaN;
+    const df = n - 2;
+    this.r2 = yybar !== 0 ? ssr / yybar : 0;
+    this.svar = df > 0 ? rss / df : NaN;
+    this.svar1 = xxbar !== 0 ? this.svar / xxbar : NaN;
+    this.svar0 = n > 0 && xxbar !== 0 ? this.svar / n + xbar * xbar * this.svar1 : NaN;
   }
-  /** Errore standard dell'intercetta. */
   interceptStdErr() {
-    return Math.sqrt(this._interceptVar);
+    return Math.sqrt(this.svar0);
   }
-  /** Errore standard del coefficiente angolare. */
   slopeStdErr() {
-    return Math.sqrt(this._slopeVar);
+    return Math.sqrt(this.svar1);
   }
-  /** Valore stimato per `x`. */
   predict(x) {
-    return this.intercept + this.slope * x;
+    return this.slope * x + this.intercept;
   }
   toString() {
     return `y = ${this.slope.toFixed(4)} * x + ${this.intercept.toFixed(4)} (R\xB2 = ${this.r2.toFixed(4)})`;

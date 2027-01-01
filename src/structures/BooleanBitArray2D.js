@@ -1,9 +1,7 @@
 /**
- * SPDX-License-Identifier: Apache-2.0
- * Copyright 2026 Giuseppe Aruta
- *
- * BooleanBitArray2D.js — griglia booleana compatta (1 bit per cella) su Uint8Array nativo,
- * usata in algoritmi idrologici e morfologici.
+ * BooleanBitArray2D.js
+ * Porting di externalLibs.whitebox.structures.BooleanBitArray2D
+ * Griglia booleana compatta (1 bit per cella) usata in algoritmi idrologici e morfologici.
  */
 export class BooleanBitArray2D {
   /**

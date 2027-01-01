@@ -1,8 +1,7 @@
 /**
- * SPDX-License-Identifier: Apache-2.0
- * Copyright 2026 Giuseppe Aruta
- *
- * StatisticsMath.js — re-export unificato dal modulo nativo `core/stats.js`.
+ * StatisticsMath.js
+ * Porting di org.openjump.core.rasterimage.algorithms.math.statistics.StatisticsMath
+ * Re-export unificato dal modulo condiviso `core/stats.js` (zero duplicazioni).
  */
 export {
   mean,
