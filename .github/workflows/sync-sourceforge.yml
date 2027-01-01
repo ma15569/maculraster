@@ -1,0 +1,41 @@
+name: Sincronizza da SourceForge
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Controlla ogni ora (per una volta al giorno usa '0 3 * * *')
+  workflow_dispatch: # Permette anche l'avvio manuale
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository GitHub
+        uses: actions/checkout@v4
+
+      - name: Installa Subversion e rsync
+        run: sudo apt-get update && sudo apt-get install -y subversion rsync
+
+      - name: Scarica i file aggiornati da SourceForge
+        run: |
+          svn export --force \
+            "https://svn.code.sf.net/p/opensit/code/JavaScript%20projects/maculraster" \
+            /tmp/sf-sync
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            /tmp/sf-sync/ ./
+
+      - name: Commit e push se ci sono modifiche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica da sincronizzare."
+          else
+            git commit -m "Sincronizzazione automatica da SourceForge"
+            git push
+          fi
