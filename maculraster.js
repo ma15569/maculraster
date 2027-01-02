@@ -4,7 +4,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// public/maculraster/src/core/RasterGrid.js
+// src/core/RasterGrid.js
 var RasterGrid = class _RasterGrid {
   /**
    * @param {object} options
@@ -311,7 +311,7 @@ function createTypedArray(dataType, lengthOrData) {
   }
 }
 
-// public/maculraster/src/core/matrix.js
+// src/core/matrix.js
 function solveLinearSystem(A, b) {
   const n = A.length;
   const M = A.map((row, i) => [...row, b[i]]);
@@ -409,7 +409,7 @@ function invertMatrix(A) {
   return aug.map((row) => row.slice(n));
 }
 
-// public/maculraster/src/core/stats.js
+// src/core/stats.js
 var stats_exports = {};
 __export(stats_exports, {
   computeStatistic: () => computeStatistic,
@@ -627,7 +627,7 @@ var stats_default = {
   computeStatistic
 };
 
-// public/maculraster/src/core/window.js
+// src/core/window.js
 function readValidWindow3x3(grid, col, row, target, band = 0) {
   const buf = grid.getBand(band);
   const w = grid.width;
@@ -689,7 +689,7 @@ function forEachWindow3x3(grid, { zFactor = 1, method = "horn", band = 0 } = {},
   }
 }
 
-// public/maculraster/src/model/HydroCell.js
+// src/model/HydroCell.js
 var HydroCell = class _HydroCell {
   /**
    * @param {number} x Indice colonna (col)
@@ -786,7 +786,7 @@ var MinHeap = class {
   }
 };
 
-// public/maculraster/src/model/PriorityGridCell.js
+// src/model/PriorityGridCell.js
 var PriorityGridCell = class {
   /**
    * @param {number} row
@@ -826,7 +826,7 @@ var PriorityGridCell = class {
   }
 };
 
-// public/maculraster/src/utils/RasterUtils.js
+// src/utils/RasterUtils.js
 var RasterUtils_exports = {};
 __export(RasterUtils_exports, {
   areSpatiallyConsistent: () => areSpatiallyConsistent,
@@ -847,7 +847,7 @@ __export(RasterUtils_exports, {
   zConvFactor: () => zConvFactor
 });
 
-// public/maculraster/src/converter/WorldGridConverter.js
+// src/converter/WorldGridConverter.js
 var WorldGridConverter = class {
   /**
    * @param {import('../core/RasterGrid.js').RasterGrid} grid
@@ -900,7 +900,7 @@ function getGridCoordsFromWorldCoords(grid, worldX, worldY) {
   return new WorldGridConverter(grid).getGridCoordsFromWorldCoords(worldX, worldY);
 }
 
-// public/maculraster/src/utils/VectorUtils.js
+// src/utils/VectorUtils.js
 var VectorUtils_exports = {};
 __export(VectorUtils_exports, {
   computeBounds: () => computeBounds,
@@ -1009,7 +1009,7 @@ var VectorUtils_default = {
   multiplyVertices
 };
 
-// public/maculraster/src/utils/DataUtils.js
+// src/utils/DataUtils.js
 var DataUtils_exports = {};
 __export(DataUtils_exports, {
   buildClassesTable: () => buildClassesTable,
@@ -1096,7 +1096,7 @@ var DataUtils_default = {
   doesContainFractionalData
 };
 
-// public/maculraster/src/utils/RasterUtils.js
+// src/utils/RasterUtils.js
 function isGeographicByEnvelope(envelope) {
   return envelope.minX >= -180.5 && envelope.maxX <= 180.5 && envelope.minY >= -90.5 && envelope.maxY <= 90.5 && envelope.maxX - envelope.minX <= 360.5 && envelope.maxY - envelope.minY <= 180.5;
 }
@@ -1211,7 +1211,7 @@ var RasterUtils_default = {
   doesContainFractionalData
 };
 
-// public/maculraster/src/model/RasterLayer.js
+// src/model/RasterLayer.js
 var DIR_DX = [1, 1, 0, -1, -1, -1, 0, 1];
 var DIR_DY = [0, -1, -1, -1, 0, 1, 1, 1];
 var DIR_ARCGIS = [1, 128, 64, 32, 16, 8, 4, 2];
@@ -1485,7 +1485,7 @@ var RasterLayer = class {
   }
 };
 
-// public/maculraster/src/structures/BooleanBitArray2D.js
+// src/structures/BooleanBitArray2D.js
 var BooleanBitArray2D = class {
   /**
    * @param {number} rows Numero di righe
@@ -1530,7 +1530,7 @@ var BooleanBitArray2D = class {
   }
 };
 
-// public/maculraster/src/structures/KdTree.js
+// src/structures/KdTree.js
 var KdTree = class {
   /**
    * @param {number} dimensions
@@ -1711,7 +1711,7 @@ function createChamferTree(dimensions = 2) {
   return new KdTree(dimensions, 24, chamferDistance);
 }
 
-// public/maculraster/src/utils/MathUtils.js
+// src/utils/MathUtils.js
 var M_TO_CM = 100;
 var M_TO_MM = 1e3;
 var M_TO_KM = 1e-3;
@@ -1852,7 +1852,7 @@ var MathUtils = {
   fit
 };
 
-// public/maculraster/src/utils/StringUtils.js
+// src/utils/StringUtils.js
 function removeAccents(str) {
   if (!str) return "";
   return String(str).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -1884,7 +1884,7 @@ var StringUtils = {
   stripExtension
 };
 
-// public/maculraster/src/algorithms/data/LASReader.js
+// src/algorithms/data/LASReader.js
 var LASReader = class {
   /**
    * @param {ArrayBuffer} buffer Contenuto binario del file .las
@@ -2007,7 +2007,7 @@ var LASReader = class {
   }
 };
 
-// public/maculraster/src/algorithms/data/ImportCloudASCIIAlgorithm.js
+// src/algorithms/data/ImportCloudASCIIAlgorithm.js
 function parseCloudASCII(content, options = {}) {
   const {
     delimiter = /[,\s;\t]+/,
@@ -2072,7 +2072,7 @@ function parseCloudASCII(content, options = {}) {
   };
 }
 
-// public/maculraster/src/algorithms/data/ImportCloudBinaryAlgorithm.js
+// src/algorithms/data/ImportCloudBinaryAlgorithm.js
 function importLASCloud(buffer, options = {}) {
   const reader = new LASReader(buffer);
   const points = reader.readAllPoints(options);
@@ -2083,7 +2083,7 @@ function importLASCloud(buffer, options = {}) {
   };
 }
 
-// public/maculraster/src/algorithms/data/ImportRasterDataAlgorithm.js
+// src/algorithms/data/ImportRasterDataAlgorithm.js
 var ImportRasterDataAlgorithm_exports = {};
 __export(ImportRasterDataAlgorithm_exports, {
   default: () => ImportRasterDataAlgorithm_default,
@@ -2254,7 +2254,7 @@ var ImportRasterDataAlgorithm_default = {
   parseSRTMHgt
 };
 
-// public/maculraster/src/algorithms/distance/DistancesAlgorithm.js
+// src/algorithms/distance/DistancesAlgorithm.js
 function computeDistances(sourceGrid, {
   metric = "euclidean",
   maxDistance = Infinity,
@@ -2302,7 +2302,7 @@ function computeDistances(sourceGrid, {
   };
 }
 
-// public/maculraster/src/algorithms/distance/CostAnalysisAlgorithm.js
+// src/algorithms/distance/CostAnalysisAlgorithm.js
 function computeCostAnalysis(sourceGrid, costGrid, { maxCost = Infinity, demGrid = null } = {}) {
   if (!isSpatiallyConsistentWith(sourceGrid, costGrid)) {
     throw new Error("sourceGrid e costGrid devono essere spazialmente coerenti.");
@@ -2372,7 +2372,7 @@ function computeCostAnalysis(sourceGrid, costGrid, { maxCost = Infinity, demGrid
   return { accumulatedCost: acc, backLink, allocation };
 }
 
-// public/maculraster/src/algorithms/distance/CostPathwayAlgorithm.js
+// src/algorithms/distance/CostPathwayAlgorithm.js
 function computeCostPathway(accumulatedCostGrid, destinationPoints) {
   const w = accumulatedCostGrid.width;
   const h = accumulatedCostGrid.height;
@@ -2419,7 +2419,7 @@ function computeCostPathway(accumulatedCostGrid, destinationPoints) {
   return { pathRaster, paths };
 }
 
-// public/maculraster/src/algorithms/hydrology/hydroCore.js
+// src/algorithms/hydrology/hydroCore.js
 function getNeighborDistances(dem) {
   const csX = Math.abs(dem.cellSizeX);
   const csY = Math.abs(dem.cellSizeY);
@@ -2494,7 +2494,7 @@ function traverseUpstream(dem, dirs, seeds, onVisit, visitedBuf = null) {
   }
 }
 
-// public/maculraster/src/algorithms/hydrology/RemoveSinksAlgorithm.js
+// src/algorithms/hydrology/RemoveSinksAlgorithm.js
 function removeSinks(dem, { minSlope = 1e-4, fillSinglePits = true } = {}) {
   const w = dem.width;
   const h = dem.height;
@@ -2573,7 +2573,7 @@ function removeSinks(dem, { minSlope = 1e-4, fillSinglePits = true } = {}) {
   return out;
 }
 
-// public/maculraster/src/algorithms/hydrology/FindOutletsAndSinksAlgorithm.js
+// src/algorithms/hydrology/FindOutletsAndSinksAlgorithm.js
 function findOutletsAndSinks(dem) {
   const layer = new RasterLayer(dem);
   const out = RasterGrid.like(dem, { name: `${dem.name}_outlets_sinks`, fillValue: 0 });
@@ -2600,7 +2600,7 @@ function findOutletsAndSinks(dem) {
   return { grid: out, sinks, outlets };
 }
 
-// public/maculraster/src/algorithms/hydrology/ReconditioningDEMAlgorithm.js
+// src/algorithms/hydrology/ReconditioningDEMAlgorithm.js
 function reconditionDEM(dem, streamGrid, { dropDepth = 5, smoothDrop = 2, bufferCells = 2 } = {}) {
   if (!isSpatiallyConsistentWith(dem, streamGrid)) {
     throw new Error("DEM e streamGrid devono avere la stessa estensione e risoluzione.");
@@ -2642,35 +2642,256 @@ function reconditionDEM(dem, streamGrid, { dropDepth = 5, smoothDrop = 2, buffer
   return out;
 }
 
-// public/maculraster/src/algorithms/hydrology/FlowDirectionAlgorithm.js
-function computeFlowDirection(dem, { scheme = "qgis", method = "D8" } = {}) {
-  const layer = new RasterLayer(dem, { hydroMethod: method });
-  const out = RasterGrid.like(dem, { name: `${dem.name}_fdir_${scheme}` });
-  for (let r = 0; r < layer.rows; r++) {
-    for (let c = 0; c < layer.cols; c++) {
-      let v;
-      switch (scheme) {
-        case "arcgis":
-          v = layer.getDirectionArcGIS(c, r);
-          break;
-        case "degree":
-          v = layer.getDirectionDegree(c, r);
-          break;
-        case "openklem":
-          v = layer.getDirectionOpenKLEM(c, r);
-          break;
-        case "qgis":
-        default:
-          v = layer.getDirection(c, r);
-          break;
+// src/algorithms/hydrology/FlowDirectionAlgorithm.js
+function resolveFlatsGarbrechtMartz(dem, dirs, { elevTol = 1e-9, edgeOutlets = false } = {}) {
+  const w = dem.width;
+  const h = dem.height;
+  const total = w * h;
+  const data = dem.data;
+  const dist = getNeighborDistances(dem);
+  const labels = new Int32Array(total);
+  const toward = new Uint32Array(total);
+  const queue = new Int32Array(total);
+  let tail = 0;
+  let nextLabel = 1;
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const idx = r * w + c;
+      if (dirs[idx] !== -1) continue;
+      const z = data[idx];
+      if (dem.isNoData(z)) continue;
+      let isLowEdge = false;
+      let isBorder = r === 0 || c === 0 || r === h - 1 || c === w - 1;
+      for (let d = 0; d < 8; d++) {
+        const nc = c + DIR_DX[d];
+        const nr = r + DIR_DY[d];
+        if (nc < 0 || nc >= w || nr < 0 || nr >= h) {
+          isBorder = true;
+          continue;
+        }
+        const nIdx = nr * w + nc;
+        const nz = data[nIdx];
+        if (dem.isNoData(nz)) {
+          isBorder = true;
+          continue;
+        }
+        if (labels[nIdx] === 0 && dirs[nIdx] >= 0 && nz <= z + elevTol) {
+          isLowEdge = true;
+        }
       }
-      out.setValue(c, r, v);
+      if (isLowEdge || edgeOutlets && isBorder) {
+        toward[idx] = 1;
+        queue[tail++] = idx;
+      }
+    }
+  }
+  if (tail === 0) return dirs;
+  let head = 0;
+  while (head < tail) {
+    const cur = queue[head++];
+    const cc = cur % w;
+    const cr = (cur - cc) / w;
+    const curZ = data[cur];
+    const nextDist = toward[cur] + 1;
+    for (let d = 0; d < 8; d++) {
+      const nc = cc + DIR_DX[d];
+      const nr = cr + DIR_DY[d];
+      if (nc < 0 || nc >= w || nr < 0 || nr >= h) continue;
+      const nIdx = nr * w + nc;
+      if (dirs[nIdx] !== -1 || toward[nIdx] !== 0) continue;
+      const nz = data[nIdx];
+      if (dem.isNoData(nz)) continue;
+      if (Math.abs(nz - curZ) <= elevTol) {
+        toward[nIdx] = nextDist;
+        queue[tail++] = nIdx;
+      }
+    }
+  }
+  const labeledCount = tail;
+  const compQueue = new Int32Array(labeledCount);
+  for (let i = 0; i < labeledCount; i++) {
+    const startIdx = queue[i];
+    if (labels[startIdx] !== 0) continue;
+    const lbl = nextLabel++;
+    labels[startIdx] = lbl;
+    let ch = 0;
+    let ct = 0;
+    compQueue[ct++] = startIdx;
+    while (ch < ct) {
+      const cur = compQueue[ch++];
+      const cc = cur % w;
+      const cr = (cur - cc) / w;
+      const curZ = data[cur];
+      for (let d = 0; d < 8; d++) {
+        const nc = cc + DIR_DX[d];
+        const nr = cr + DIR_DY[d];
+        if (nc < 0 || nc >= w || nr < 0 || nr >= h) continue;
+        const nIdx = nr * w + nc;
+        if (toward[nIdx] === 0 || labels[nIdx] !== 0) continue;
+        if (Math.abs(data[nIdx] - curZ) <= elevTol) {
+          labels[nIdx] = lbl;
+          compQueue[ct++] = nIdx;
+        }
+      }
+    }
+  }
+  const distAway = new Uint32Array(total);
+  const compMaxAway = new Uint32Array(nextLabel);
+  let awayTail = 0;
+  const awayQueue = compQueue;
+  for (let i = 0; i < labeledCount; i++) {
+    const idx = queue[i];
+    const cc = idx % w;
+    const cr = (idx - cc) / w;
+    const curZ = data[idx];
+    const curLbl = labels[idx];
+    let isHighEdge = false;
+    for (let d = 0; d < 8; d++) {
+      const nc = cc + DIR_DX[d];
+      const nr = cr + DIR_DY[d];
+      if (nc < 0 || nc >= w || nr < 0 || nr >= h) continue;
+      const nIdx = nr * w + nc;
+      const nz = data[nIdx];
+      if (dem.isNoData(nz)) continue;
+      if (nz > curZ + elevTol) {
+        isHighEdge = true;
+        break;
+      }
+    }
+    if (isHighEdge) {
+      distAway[idx] = 1;
+      if (compMaxAway[curLbl] < 1) compMaxAway[curLbl] = 1;
+      awayQueue[awayTail++] = idx;
+    }
+  }
+  let awayHead = 0;
+  while (awayHead < awayTail) {
+    const cur = awayQueue[awayHead++];
+    const cc = cur % w;
+    const cr = (cur - cc) / w;
+    const curLbl = labels[cur];
+    const nextDist = distAway[cur] + 1;
+    for (let d = 0; d < 8; d++) {
+      const nc = cc + DIR_DX[d];
+      const nr = cr + DIR_DY[d];
+      if (nc < 0 || nc >= w || nr < 0 || nr >= h) continue;
+      const nIdx = nr * w + nc;
+      if (labels[nIdx] !== curLbl || distAway[nIdx] !== 0) continue;
+      distAway[nIdx] = nextDist;
+      if (nextDist > compMaxAway[curLbl]) compMaxAway[curLbl] = nextDist;
+      awayQueue[awayTail++] = nIdx;
+    }
+  }
+  for (let i = 0; i < labeledCount; i++) {
+    const idx = queue[i];
+    const cc = idx % w;
+    const cr = (idx - cc) / w;
+    const curLbl = labels[idx];
+    const curT = toward[idx];
+    if (curT === 1) {
+      const curZ = data[idx];
+      let bestDir2 = -1;
+      let bestZ = Infinity;
+      let bestDist = Infinity;
+      for (let d = 0; d < 8; d++) {
+        const nc = cc + DIR_DX[d];
+        const nr = cr + DIR_DY[d];
+        if (nc < 0 || nc >= w || nr < 0 || nr >= h) continue;
+        const nIdx = nr * w + nc;
+        if (labels[nIdx] !== 0 || dirs[nIdx] < 0) continue;
+        const nz = data[nIdx];
+        if (dem.isNoData(nz) || nz > curZ + elevTol) continue;
+        if (nz < bestZ - 1e-12 || Math.abs(nz - bestZ) <= 1e-12 && dist[d] < bestDist) {
+          bestZ = nz;
+          bestDist = dist[d];
+          bestDir2 = d;
+        }
+      }
+      if (bestDir2 !== -1) {
+        dirs[idx] = bestDir2;
+      }
+      continue;
+    }
+    const maxAway = compMaxAway[curLbl];
+    const curAway = maxAway > 0 && distAway[idx] > 0 ? maxAway - distAway[idx] : 0;
+    const curComb = 2 * curT + curAway;
+    let bestDir = -1;
+    let bestSlope = -Infinity;
+    for (let d = 0; d < 8; d++) {
+      const nc = cc + DIR_DX[d];
+      const nr = cr + DIR_DY[d];
+      if (nc < 0 || nc >= w || nr < 0 || nr >= h) continue;
+      const nIdx = nr * w + nc;
+      if (labels[nIdx] !== curLbl) continue;
+      const nAway = maxAway > 0 && distAway[nIdx] > 0 ? maxAway - distAway[nIdx] : 0;
+      const nComb = 2 * toward[nIdx] + nAway;
+      if (nComb >= curComb) continue;
+      const slope = (curComb - nComb) / dist[d];
+      if (slope > bestSlope) {
+        bestSlope = slope;
+        bestDir = d;
+      }
+    }
+    if (bestDir !== -1) {
+      dirs[idx] = bestDir;
+    }
+  }
+  return dirs;
+}
+function computeFlowDirection(dem, {
+  scheme = "qgis",
+  method = "D8",
+  flatResolution = "none",
+  elevTol = 1e-9,
+  edgeOutlets = false
+} = {}) {
+  const w = dem.width;
+  const h = dem.height;
+  const out = RasterGrid.like(dem, { name: `${dem.name}_fdir_${scheme}` });
+  let dirs;
+  if (method === "RHO8") {
+    const layer = new RasterLayer(dem, { hydroMethod: "RHO8" });
+    dirs = new Int8Array(w * h);
+    for (let r = 0; r < h; r++) {
+      for (let c = 0; c < w; c++) {
+        dirs[r * w + c] = layer.getDirToNextDownslopeCell(c, r);
+      }
+    }
+  } else {
+    dirs = computeDownslopeDirs(dem);
+  }
+  if (flatResolution === "garbrecht-martz") {
+    resolveFlatsGarbrechtMartz(dem, dirs, { elevTol, edgeOutlets });
+  }
+  const noData = dem.noData;
+  const data = dem.data;
+  const outData = out.data;
+  for (let i = 0; i < data.length; i++) {
+    if (dem.isNoData(data[i])) {
+      outData[i] = noData;
+      continue;
+    }
+    const d = dirs[i];
+    switch (scheme) {
+      case "arcgis":
+        outData[i] = d >= 0 ? DIR_ARCGIS[d] : 0;
+        break;
+      case "degree":
+        outData[i] = d >= 0 ? DIR_DEGREE[d] : -1;
+        break;
+      case "openklem":
+        outData[i] = d;
+        break;
+      case "qgis":
+      default:
+        outData[i] = d >= 0 ? DIR_QGIS[d] : 0;
+        break;
     }
   }
   return out;
 }
 
-// public/maculraster/src/algorithms/hydrology/FlowAccumD8Algorithm.js
+// src/algorithms/hydrology/FlowAccumD8Algorithm.js
 function computeFlowAccumD8(dem, { mode: mode2 = "CEL", weightGrid = null, flowDirs = null } = {}) {
   const w = dem.width;
   const h = dem.height;
@@ -2725,7 +2946,7 @@ function computeFlowAccumD8(dem, { mode: mode2 = "CEL", weightGrid = null, flowD
   return out;
 }
 
-// public/maculraster/src/algorithms/hydrology/FlowAccumMFDAlgorithm.js
+// src/algorithms/hydrology/FlowAccumMFDAlgorithm.js
 function computeFlowAccumMFD(dem, { exponent = 1.1, mode: mode2 = "TCA" } = {}) {
   const layer = new RasterLayer(dem);
   const w = layer.cols, h = layer.rows;
@@ -2783,7 +3004,7 @@ function computeFlowAccumMFD(dem, { exponent = 1.1, mode: mode2 = "TCA" } = {}) 
   return out;
 }
 
-// public/maculraster/src/algorithms/hydrology/ChannelNetworkAlgorithm.js
+// src/algorithms/hydrology/ChannelNetworkAlgorithm.js
 function extractChannelNetwork(dem, initGrid, { threshold = 100, flowDirs = null } = {}) {
   const dirs = computeDownslopeDirs(dem, { existingDirs: flowDirs });
   const conv = new WorldGridConverter(dem);
@@ -2897,7 +3118,7 @@ function extractChannelNetwork(dem, initGrid, { threshold = 100, flowDirs = null
   return { streamGrid, orderGrid, lines };
 }
 
-// public/maculraster/src/algorithms/hydrology/FindMainStreamsAlgorithm.js
+// src/algorithms/hydrology/FindMainStreamsAlgorithm.js
 function findMainStream(dem, flowAccum, outletPoint, { flowDirs = null } = {}) {
   const dirs = computeDownslopeDirs(dem, { existingDirs: flowDirs });
   const conv = new WorldGridConverter(dem);
@@ -2937,7 +3158,7 @@ function findMainStream(dem, flowAccum, outletPoint, { flowDirs = null } = {}) {
   return { streamGrid: out, path };
 }
 
-// public/maculraster/src/algorithms/hydrology/WatershedsAlgorithm.js
+// src/algorithms/hydrology/WatershedsAlgorithm.js
 function computeWatersheds(dem, { flowDirs = null } = {}) {
   const w = dem.width;
   const h = dem.height;
@@ -2961,7 +3182,7 @@ function computeWatersheds(dem, { flowDirs = null } = {}) {
   return { watersheds: out, basinCount: basinId };
 }
 
-// public/maculraster/src/algorithms/hydrology/ElementsByOutletsAlgorithm.js
+// src/algorithms/hydrology/ElementsByOutletsAlgorithm.js
 function extractByOutlets(dem, outlets, outputMode = "watershed", { flowDirs = null } = {}) {
   const dirs = computeDownslopeDirs(dem, { existingDirs: flowDirs });
   const conv = new WorldGridConverter(dem);
@@ -2981,7 +3202,7 @@ function extractByOutlets(dem, outlets, outputMode = "watershed", { flowDirs = n
   return out;
 }
 
-// public/maculraster/src/algorithms/hydrology/WatershedByRiversAlgorithm.js
+// src/algorithms/hydrology/WatershedByRiversAlgorithm.js
 function watershedsByRivers(dem, streamGrid, { minBasinCells = 10, flowDirs = null } = {}) {
   const dirs = computeDownslopeDirs(dem, { existingDirs: flowDirs });
   const w = dem.width;
@@ -3034,7 +3255,7 @@ function watershedsByRivers(dem, streamGrid, { minBasinCells = 10, flowDirs = nu
   return { subbasins: labels, count: kept || nextId };
 }
 
-// public/maculraster/src/algorithms/hydrology/DistanceToAllOutletsAlgorithm.js
+// src/algorithms/hydrology/DistanceToAllOutletsAlgorithm.js
 function computeFlowDistance(dem, outlets = null, { flowDirs = null } = {}) {
   const dirs = computeDownslopeDirs(dem, { existingDirs: flowDirs });
   const w = dem.width;
@@ -3069,12 +3290,12 @@ function distanceToAllOutlets(dem, options = {}) {
   return computeFlowDistance(dem, null, options);
 }
 
-// public/maculraster/src/algorithms/hydrology/DistanceToOutletAlgorithm.js
+// src/algorithms/hydrology/DistanceToOutletAlgorithm.js
 function distanceToOutlet(dem, outletPoint, options = {}) {
   return computeFlowDistance(dem, [outletPoint], options);
 }
 
-// public/maculraster/src/algorithms/hydrology/DistancesToChannelNetworkAlgorithm.js
+// src/algorithms/hydrology/DistancesToChannelNetworkAlgorithm.js
 function distancesToChannelNetwork(dem, streamGrid, { flowDirs = null } = {}) {
   const dirs = computeDownslopeDirs(dem, { existingDirs: flowDirs });
   const total = dem.width * dem.height;
@@ -3100,7 +3321,7 @@ function distancesToChannelNetwork(dem, streamGrid, { flowDirs = null } = {}) {
   return { horizontal, vertical, slope };
 }
 
-// public/maculraster/src/algorithms/terrain/derivates/PrimaryDerivatesAlgorithm.js
+// src/algorithms/terrain/derivates/PrimaryDerivatesAlgorithm.js
 function computeSlope(dem, { method = "horn", units = "degrees" } = {}) {
   const zFactor = zConvFactor(dem.envelope, dem.crs);
   const out = RasterGrid.like(dem, { name: `${dem.name}_slope` });
@@ -3131,7 +3352,7 @@ function computeAspect(dem, { method = "horn", output = "degrees" } = {}) {
   return out;
 }
 
-// public/maculraster/src/algorithms/terrain/indices/TopographicIndicesAlgorithm.js
+// src/algorithms/terrain/indices/TopographicIndicesAlgorithm.js
 var TopographicIndicesAlgorithm_exports = {};
 __export(TopographicIndicesAlgorithm_exports, {
   convergenceIndex: () => convergenceIndex,
@@ -3346,7 +3567,7 @@ var TopographicIndicesAlgorithm_default = {
   sedimentTransportIndex
 };
 
-// public/maculraster/src/algorithms/hydrology/HydrologicIndicesAlgorithm.js
+// src/algorithms/hydrology/HydrologicIndicesAlgorithm.js
 function computeHydrologicIndices(dem, { index = "all" } = {}) {
   const sca = computeFlowAccumD8(dem, { mode: "SCA" });
   const slopeDeg = computeSlope(dem, { units: "degrees" });
@@ -3362,7 +3583,7 @@ function computeHydrologicIndices(dem, { index = "all" } = {}) {
   };
 }
 
-// public/maculraster/src/algorithms/hydrology/IsochronesUtils.js
+// src/algorithms/hydrology/IsochronesUtils.js
 function timeOfConcentration(equation, { areaKm2, lengthKm, avgElevM = 0, minElevM = 0, maxElevM = 0, slope = 0.01, cRunoff = 0.5, roughness: roughness2 = 0.1 }) {
   const A = Math.max(1e-6, areaKm2);
   const L = Math.max(1e-6, lengthKm);
@@ -3422,7 +3643,7 @@ var TC_EQUATIONS = [
   "upland"
 ];
 
-// public/maculraster/src/algorithms/hydrology/IsochronesAlgorithm.js
+// src/algorithms/hydrology/IsochronesAlgorithm.js
 function computeIsochrones(dem, { outlet = null, equation = "giandotti", classes = 5 } = {}) {
   const distGrid = outlet ? distanceToOutlet(dem, outlet) : distanceToAllOutlets(dem);
   const dStats = distGrid.computeStats();
@@ -3451,7 +3672,7 @@ function computeIsochrones(dem, { outlet = null, equation = "giandotti", classes
   return { timeGrid, isochrones, tcHours };
 }
 
-// public/maculraster/src/algorithms/hydrology/SnapPourPointsAlgorithm.js
+// src/algorithms/hydrology/SnapPourPointsAlgorithm.js
 function snapPourPoints(points, targetGrid, { snapDistance = 30, mode: mode2 = "max" } = {}) {
   const conv = new WorldGridConverter(targetGrid);
   const radC = Math.max(1, Math.ceil(snapDistance / targetGrid.cellSizeX));
@@ -3483,7 +3704,7 @@ function snapPourPoints(points, targetGrid, { snapDistance = 30, mode: mode2 = "
   });
 }
 
-// public/maculraster/src/algorithms/imageprocessing/GaussianBlur.js
+// src/algorithms/imageprocessing/GaussianBlur.js
 function makeGaussianKernel1D(sigma, accuracy = 2e-3) {
   const s = Math.max(0.01, sigma);
   let kRadius = Math.ceil(s * Math.sqrt(-2 * Math.log(accuracy))) + 1;
@@ -3567,7 +3788,7 @@ function gaussianBlur2D(data, width, height, sigmaX, sigmaY = sigmaX, noData = -
   return out;
 }
 
-// public/maculraster/src/algorithms/imageprocessing/SmoothAlgorithm.js
+// src/algorithms/imageprocessing/SmoothAlgorithm.js
 function gaussianSmooth(grid, { sigma = 1.5, band = 0 } = {}) {
   const blurred = gaussianBlur2D(grid.getBand(band), grid.width, grid.height, sigma, sigma, grid.noData);
   return RasterGrid.like(grid, { data: blurred, name: `${grid.name}_gauss` });
@@ -3648,7 +3869,7 @@ function meanSmooth(grid, { radius = 1, band = 0 } = {}) {
   return out;
 }
 
-// public/maculraster/src/algorithms/imageprocessing/CropToValidDataAlgorithm.js
+// src/algorithms/imageprocessing/CropToValidDataAlgorithm.js
 function cropToValidData(grid, band = 0) {
   const w = grid.width;
   const h = grid.height;
@@ -3701,7 +3922,7 @@ function cropBuffer(src, srcW, minCol, minRow, newW, newH) {
   return dst;
 }
 
-// public/maculraster/src/algorithms/imageprocessing/CreateColourCompositeAlgorithm.js
+// src/algorithms/imageprocessing/CreateColourCompositeAlgorithm.js
 function createColourComposite(redGrid, greenGrid, blueGrid, { stretch = "linear", asUint8 = false } = {}) {
   if (!isSpatiallyConsistentWith(redGrid, greenGrid) || !isSpatiallyConsistentWith(redGrid, blueGrid)) {
     throw new Error("Le bande R, G, B devono condividere la stessa estensione e risoluzione.");
@@ -3742,7 +3963,7 @@ function createColourComposite(redGrid, greenGrid, blueGrid, { stretch = "linear
   });
 }
 
-// public/maculraster/src/algorithms/imageprocessing/SplitColourCompositeAlgorithm.js
+// src/algorithms/imageprocessing/SplitColourCompositeAlgorithm.js
 function splitColourComposite(grid, bandNames = ["R", "G", "B", "A"]) {
   const count = grid.bandData ? grid.bandData.length : grid.bands;
   const out = [];
@@ -3764,7 +3985,7 @@ function splitColourComposite(grid, bandNames = ["R", "G", "B", "A"]) {
   return out;
 }
 
-// public/maculraster/src/algorithms/imageprocessing/FocalStatisticsAlgorithm.js
+// src/algorithms/imageprocessing/FocalStatisticsAlgorithm.js
 function focalStatistics(grid, { statistic = "mean", radius = 1, shape = "square", band = 0 } = {}) {
   const w = grid.width;
   const h = grid.height;
@@ -3799,7 +4020,7 @@ function focalStatistics(grid, { statistic = "mean", radius = 1, shape = "square
   return out;
 }
 
-// public/maculraster/src/algorithms/imageprocessing/RemoveHolesAlgorithm.js
+// src/algorithms/imageprocessing/RemoveHolesAlgorithm.js
 function removeHoles(grid, { maxIterations = 50, method = "iterative", searchRadius = 5, band = 0 } = {}) {
   const w = grid.width;
   const h = grid.height;
@@ -3872,7 +4093,7 @@ function removeHoles(grid, { maxIterations = 50, method = "iterative", searchRad
   return out;
 }
 
-// public/maculraster/src/algorithms/imageprocessing/ResampleInterpolation.js
+// src/algorithms/imageprocessing/ResampleInterpolation.js
 function cubicWeight(x) {
   const ax = Math.abs(x);
   if (ax <= 1) return 1.5 * ax * ax * ax - 2.5 * ax * ax + 1;
@@ -3945,7 +4166,7 @@ function sampleInterpolated(grid, worldX, worldY, method = "bilinear", band = 0)
   return Math.abs(den) > 1e-12 ? num / den : grid.noData;
 }
 
-// public/maculraster/src/algorithms/imageprocessing/ResampleExtensionAlgorithm.js
+// src/algorithms/imageprocessing/ResampleExtensionAlgorithm.js
 function resampleExtension(grid, targetEnvelope, options = {}) {
   const csX = options.cellSizeX ?? grid.cellSizeX;
   const csY = options.cellSizeY ?? grid.cellSizeY;
@@ -3969,14 +4190,14 @@ function resampleExtension(grid, targetEnvelope, options = {}) {
   return out;
 }
 
-// public/maculraster/src/algorithms/imageprocessing/ResampleResolutionAlgorithm.js
+// src/algorithms/imageprocessing/ResampleResolutionAlgorithm.js
 function resampleResolution(grid, cellSizeX, cellSizeY = cellSizeX, method = "bilinear") {
   const out = resampleExtension(grid, grid.envelope, { cellSizeX, cellSizeY, method });
   out.name = `${grid.name}_res_${cellSizeX}`;
   return out;
 }
 
-// public/maculraster/src/algorithms/reclasstools/ReclassAlgorithm.js
+// src/algorithms/reclasstools/ReclassAlgorithm.js
 function matchesRule(rule, value, includeMin = true, includeMax = true) {
   const lowOk = includeMin ? value >= rule.min : value > rule.min;
   const highOk = includeMax ? value <= rule.max : value < rule.max;
@@ -4058,7 +4279,7 @@ function parseReclassCSV(csvText) {
   return rules;
 }
 
-// public/maculraster/src/algorithms/lightning/HillShadeAlgorithm.js
+// src/algorithms/lightning/HillShadeAlgorithm.js
 function computeHillShade(dem, { azimuth: azimuth2 = 315, altitude = 45, exaggeration = 1 } = {}) {
   const zFactor = zConvFactor(dem.envelope, dem.crs) * exaggeration;
   const out = RasterGrid.like(dem, { name: `${dem.name}_hillshade`, noData: -1 });
@@ -4076,7 +4297,7 @@ function computeHillShade(dem, { azimuth: azimuth2 = 315, altitude = 45, exagger
   return out;
 }
 
-// public/maculraster/src/algorithms/lightning/VisibilityAlgorithm.js
+// src/algorithms/lightning/VisibilityAlgorithm.js
 var EARTH_RADIUS = 6371e3;
 function computeViewshed(dem, observer, {
   targetHeight = 0,
@@ -4169,7 +4390,7 @@ function computeMultipleViewshed(dem, observers, options = {}) {
   return out;
 }
 
-// public/maculraster/src/algorithms/math/ExpressionParser.js
+// src/algorithms/math/ExpressionParser.js
 var FUNCTIONS = {
   abs: (x) => Math.abs(x),
   exp: (x) => Math.exp(x),
@@ -4416,7 +4637,7 @@ function compileExpression(expr) {
   };
 }
 
-// public/maculraster/src/algorithms/math/RasterAlgebraAlgorithm.js
+// src/algorithms/math/RasterAlgebraAlgorithm.js
 function evaluateRasterAlgebra(expression, layersMap, { noData = -9999, outputName = "raster_calc" } = {}) {
   const names = Object.keys(layersMap);
   if (names.length === 0) throw new Error("Nessun raster fornito a evaluateRasterAlgebra.");
@@ -4454,7 +4675,7 @@ function evaluateRasterAlgebra(expression, layersMap, { noData = -9999, outputNa
   return out;
 }
 
-// public/maculraster/src/algorithms/math/RasterScalingAlgorithm.js
+// src/algorithms/math/RasterScalingAlgorithm.js
 function scaleRaster(grid, method = "normalize", { newMin = 0, newMax = 1, lambda = 0.5, band = 0 } = {}) {
   const src = grid.getBand(band);
   const out = RasterGrid.like(grid, { name: `${grid.name}_${method}` });
@@ -4517,7 +4738,7 @@ function scaleRaster(grid, method = "normalize", { newMin = 0, newMax = 1, lambd
   return out;
 }
 
-// public/maculraster/src/algorithms/math/statistics/LinearRegression.js
+// src/algorithms/math/statistics/LinearRegression.js
 var LinearRegression = class {
   /**
    * @param {number[]} x
@@ -4568,7 +4789,7 @@ var LinearRegression = class {
   }
 };
 
-// public/maculraster/src/algorithms/math/statistics/StatisticsMath.js
+// src/algorithms/math/statistics/StatisticsMath.js
 var StatisticsMath_exports = {};
 __export(StatisticsMath_exports, {
   computeStatistic: () => computeStatistic,
@@ -4590,7 +4811,7 @@ __export(StatisticsMath_exports, {
   variety: () => variety
 });
 
-// public/maculraster/src/algorithms/math/statistics/StatisticsCoefficients.js
+// src/algorithms/math/statistics/StatisticsCoefficients.js
 var StatisticsCoefficients_exports = {};
 __export(StatisticsCoefficients_exports, {
   betacf: () => betacf,
@@ -4709,7 +4930,7 @@ function kendallTau(x, y) {
 }
 var StatisticsCoefficients_default = { gammln, betacf, betai, pearson, spearman, kendallTau };
 
-// public/maculraster/src/algorithms/math/statistics/StatisticAlgorithm.js
+// src/algorithms/math/statistics/StatisticAlgorithm.js
 var StatisticAlgorithm_exports = {};
 __export(StatisticAlgorithm_exports, {
   correlationAnalysis: () => correlationAnalysis,
@@ -4830,7 +5051,7 @@ var StatisticAlgorithm_default = {
   correlationAnalysis
 };
 
-// public/maculraster/src/algorithms/overlaytools/CropRasterAlgorithm.js
+// src/algorithms/overlaytools/CropRasterAlgorithm.js
 function cropRaster(grid, polygon, mode2 = "clip") {
   const masked = clipRasterToPolygon(grid, polygon, mode2 === "erase");
   if (mode2 === "clip") {
@@ -4842,7 +5063,7 @@ function cropRaster(grid, polygon, mode2 = "clip") {
   return masked;
 }
 
-// public/maculraster/src/algorithms/overlaytools/DataOverlayAlgorithm.js
+// src/algorithms/overlaytools/DataOverlayAlgorithm.js
 function overlayRasters(grids, method = "mean") {
   if (!grids || grids.length === 0) throw new Error("Fornire almeno un raster.");
   if (!areSpatiallyConsistent(grids)) {
@@ -4893,7 +5114,7 @@ function overlayRasters(grids, method = "mean") {
   return out;
 }
 
-// public/maculraster/src/algorithms/overlaytools/SampleAlgorithm.js
+// src/algorithms/overlaytools/SampleAlgorithm.js
 function samplePoints(grid, points, { method = "nearest", fieldName = "value", band = 0 } = {}) {
   return points.map((p) => {
     const val = sampleInterpolated(grid, p.x, p.y, method, band);
@@ -4901,7 +5122,7 @@ function samplePoints(grid, points, { method = "nearest", fieldName = "value", b
   });
 }
 
-// public/maculraster/src/algorithms/overlaytools/DrapeAlgorithm.js
+// src/algorithms/overlaytools/DrapeAlgorithm.js
 function drapeCoordinates(dem, coords, { method = "bilinear", zOffset = 0 } = {}) {
   return coords.map((pt) => {
     const val = sampleInterpolated(dem, pt.x, pt.y, method);
@@ -4912,7 +5133,7 @@ function drapeCoordinates(dem, coords, { method = "bilinear", zOffset = 0 } = {}
   });
 }
 
-// public/maculraster/src/algorithms/overlaytools/MosaicAlgorithm.js
+// src/algorithms/overlaytools/MosaicAlgorithm.js
 function mosaicRasters(grids, options = {}) {
   if (!grids || grids.length === 0) throw new Error("Fornire almeno un raster.");
   const overlap = options.overlap ?? "mean";
@@ -4970,7 +5191,7 @@ function mosaicRasters(grids, options = {}) {
   return out;
 }
 
-// public/maculraster/src/algorithms/overlaytools/WeightedLayersAlgorithm.js
+// src/algorithms/overlaytools/WeightedLayersAlgorithm.js
 function weightedLayers(layers, { mode: mode2 = "sum", scaleMin = 1, scaleMax = 10 } = {}) {
   if (!layers || layers.length === 0) throw new Error("Fornire almeno un layer pesato.");
   const grids = layers.map((l) => l.grid);
@@ -5006,7 +5227,7 @@ function weightedLayers(layers, { mode: mode2 = "sum", scaleMin = 1, scaleMax = 
   return out;
 }
 
-// public/maculraster/src/algorithms/overlaytools/ZonalStatisticsAlgorithm.js
+// src/algorithms/overlaytools/ZonalStatisticsAlgorithm.js
 function zonalStatisticsByRaster(valueGrid, zoneGrid) {
   if (!isSpatiallyConsistentWith(valueGrid, zoneGrid)) {
     throw new Error("Raster valori e raster zone devono essere spazialmente coerenti.");
@@ -5033,7 +5254,7 @@ function zonalStatisticsByPolygons(valueGrid, zones) {
   });
 }
 
-// public/maculraster/src/algorithms/rastercreation/DensityAlgorithm.js
+// src/algorithms/rastercreation/DensityAlgorithm.js
 function computeDensity(points, envelope, {
   cellSize = 10,
   radius = 50,
@@ -5074,7 +5295,7 @@ function computeDensity(points, envelope, {
   return out;
 }
 
-// public/maculraster/src/algorithms/rastercreation/interpolation/DelaunayTriangulationUtils.js
+// src/algorithms/rastercreation/interpolation/DelaunayTriangulationUtils.js
 function circumcircle(a, b, c) {
   const ax = a.x, ay = a.y;
   const bx = b.x, by = b.y;
@@ -5150,7 +5371,7 @@ function barycentricCoords(px, py, a, b, c) {
   return { u, v, w };
 }
 
-// public/maculraster/src/algorithms/rastercreation/interpolation/DelaunayTriangulationAlgorithm.js
+// src/algorithms/rastercreation/interpolation/DelaunayTriangulationAlgorithm.js
 function interpolateDelaunay(points, envelope, { cellSize = 10, method = "linear" } = {}) {
   const out = RasterGrid.fromEnvelope(envelope, cellSize, {
     noData: -9999,
@@ -5204,7 +5425,7 @@ function interpolateDelaunay(points, envelope, { cellSize = 10, method = "linear
   return out;
 }
 
-// public/maculraster/src/algorithms/rastercreation/interpolation/IDWInterpolationAlgorithm.js
+// src/algorithms/rastercreation/interpolation/IDWInterpolationAlgorithm.js
 function interpolateIDW(points, envelope, {
   cellSize = 10,
   power = 2,
@@ -5246,7 +5467,7 @@ function interpolateIDW(points, envelope, {
   return out;
 }
 
-// public/maculraster/src/algorithms/rastercreation/interpolation/NearestNeighbourAlgorithm.js
+// src/algorithms/rastercreation/interpolation/NearestNeighbourAlgorithm.js
 function interpolateNearestNeighbour(points, envelope, { cellSize = 10, maxDistance = Infinity } = {}) {
   const out = RasterGrid.fromEnvelope(envelope, cellSize, {
     noData: -9999,
@@ -5271,7 +5492,7 @@ function interpolateNearestNeighbour(points, envelope, { cellSize = 10, maxDista
   return out;
 }
 
-// public/maculraster/src/algorithms/rastercreation/interpolation/SplineInterpolationAlgorithm.js
+// src/algorithms/rastercreation/interpolation/SplineInterpolationAlgorithm.js
 function tpsKernel(r2, tension = 0) {
   if (r2 <= 1e-12) return tension;
   return r2 * Math.log(Math.sqrt(r2));
@@ -5330,7 +5551,7 @@ function interpolateTPS(points, envelope, { cellSize = 10, regularization = 0.01
   return out;
 }
 
-// public/maculraster/src/algorithms/terrain/bandArithmetics/BandArithmeticIndicesAlgorithm.js
+// src/algorithms/terrain/bandArithmetics/BandArithmeticIndicesAlgorithm.js
 function computeSpectralIndex(indexName, bands) {
   const ref = Object.values(bands).find(Boolean);
   if (!ref) throw new Error("Fornire almeno una banda raster.");
@@ -5415,7 +5636,7 @@ function computeSpectralIndex(indexName, bands) {
   return out;
 }
 
-// public/maculraster/src/algorithms/terrain/derivates/LocalMorphometryAlgorithm.js
+// src/algorithms/terrain/derivates/LocalMorphometryAlgorithm.js
 function computeLocalMorphometry(dem, { parameter = "planCurv", radius = 1 } = {}) {
   const w = dem.width, h = dem.height;
   const csX = dem.cellSizeX, csY = dem.cellSizeY;
@@ -5512,7 +5733,7 @@ function computeLocalMorphometry(dem, { parameter = "planCurv", radius = 1 } = {
   return out;
 }
 
-// public/maculraster/src/algorithms/terrain/derivates/RealAreaAlgorithm.js
+// src/algorithms/terrain/derivates/RealAreaAlgorithm.js
 function computeRealArea(dem) {
   const slopeRad = computeSlope(dem, { method: "horn", units: "radians" });
   const out = RasterGrid.like(dem, { name: `${dem.name}_real_area` });
@@ -5536,7 +5757,7 @@ function computeRealArea(dem) {
   };
 }
 
-// public/maculraster/src/algorithms/terrain/landformclassification/LandformClassificationAlgorithm.js
+// src/algorithms/terrain/landformclassification/LandformClassificationAlgorithm.js
 var LandformClassificationAlgorithm_exports = {};
 __export(LandformClassificationAlgorithm_exports, {
   classifyDikau1989: () => classifyDikau1989,
@@ -5678,7 +5899,7 @@ var LandformClassificationAlgorithm_default = {
   classifyModLindsay
 };
 
-// public/maculraster/src/algorithms/terrain/landformclassification/WeissClassificationAlgorithm.js
+// src/algorithms/terrain/landformclassification/WeissClassificationAlgorithm.js
 function standardize(grid) {
   const st = grid.computeStats();
   const sd = st.stdDev || 1;
@@ -5729,7 +5950,7 @@ function classifyWeiss10(dem, { smallRadius = 2, largeRadius = 8, flatSlopeDeg =
   return out;
 }
 
-// public/maculraster/src/algorithms/terrain/tools/HypsometricAlgorithm.js
+// src/algorithms/terrain/tools/HypsometricAlgorithm.js
 function computeHypsometry(dem, { bins = 50 } = {}) {
   const stats = dem.computeStats();
   if (!Number.isFinite(stats.min) || stats.count === 0) {
@@ -5777,7 +5998,7 @@ function computeHypsometry(dem, { bins = 50 } = {}) {
   };
 }
 
-// public/maculraster/src/index.js
+// src/index.js
 var VERSION = "1.0.0";
 export {
   BooleanBitArray2D,
@@ -5885,6 +6106,7 @@ export {
   removeSinks,
   resampleExtension,
   resampleResolution,
+  resolveFlatsGarbrechtMartz,
   sampleInterpolated,
   samplePoints,
   scaleRaster,

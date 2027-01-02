@@ -1,0 +1,942 @@
+package mapnavigator.analysis.raster;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.Queue;
+
+/**
+ * Garbrecht & Martz Flow Direction Algorithm for Digital Elevation Models
+ * (DEMs)
+ * 
+ * <h2>Overview</h2> The Garbrecht & Martz algorithm (1997) is a specialized
+ * method for assigning flow directions across flat areas in Digital Elevation
+ * Models (DEMs). It is particularly important because standard D8
+ * (Deterministic 8-node) algorithms fail on flat surfaces where there is no
+ * clear elevation gradient.
+ * 
+ * <h2>The Problem with Flats</h2> In natural terrain, flat areas (e.g.,
+ * plateaus, lake beds, floodplains) present a challenge for hydrological
+ * modeling:
+ * <ul>
+ * <li>Standard D8 algorithms cannot determine flow direction on perfectly flat
+ * surfaces</li>
+ * <li>Arbitrary flow assignment can create unrealistic drainage patterns</li>
+ * <li>Flats can cause infinite loops or terminate flow paths prematurely</li>
+ * <li>Multiple flats may be connected, requiring coordinated processing</li>
+ * </ul>
+ * 
+ * <h2>Algorithm Steps</h2>
+ * 
+ * <h3>1. Initial Flow Direction (Non-flat Areas)</h3> Standard D8 algorithm is
+ * applied to all non-flat cells using the steepest descent method. Cells with
+ * slope below a threshold (typically 0.1%) are marked as flat and left for
+ * further processing.
+ * 
+ * <h3>2. Flat Area Identification</h3> Flat areas are identified using:
+ * <ul>
+ * <li>Slope threshold (e.g., &lt; 0.1%)</li>
+ * <li>8-direction connectivity for flat cells</li>
+ * <li>Connected component analysis to group contiguous flats</li>
+ * <li>Minimum flat size filtering (e.g., &gt; 4 cells to reduce noise)</li>
+ * </ul>
+ * 
+ * <h3>3. Flat Area Classification</h3> Each flat component is classified into
+ * one of three types:
+ * <ul>
+ * <li><b>Regular Flat:</b> Has both inflow cells (draining into it) and outflow
+ * cells (draining out of it)</li>
+ * <li><b>Headwater Flat:</b> Has only outflows (source of drainage)</li>
+ * <li><b>Depression Flat:</b> Has no outflows (internal sink - should be filled
+ * by preprocessing)</li>
+ * </ul>
+ * 
+ * <h3>4. Gradient Surface Creation (Garbrecht & Martz Core)</h3> For each flat
+ * area, a synthetic gradient surface is created using:
+ * <ul>
+ * <li>Control points: inflow cells (where water enters) and outflow cells
+ * (where water exits)</li>
+ * <li>Inverse distance weighting (IDW) interpolation across the flat area</li>
+ * <li>Higher weights assigned to outflow cells to ensure drainage</li>
+ * </ul>
+ * 
+ * The gradient surface represents a "hydrologically correct" slope that guides
+ * water across the flat area toward outlets.
+ * 
+ * <h3>5. Flow Assignment on Gradient Surface</h3> On the synthetic gradient
+ * surface:
+ * <ul>
+ * <li>Steepest descent direction is calculated for each flat cell</li>
+ * <li>Flow directions are assigned following the gradient</li>
+ * <li>Dijkstra's algorithm is used for headwater flats to ensure continuous
+ * paths</li>
+ * </ul>
+ * 
+ * <h3>6. Flow Continuity Enforcement</h3> Ensures that:
+ * <ul>
+ * <li>All flat cells have valid flow directions</li>
+ * <li>Flow paths are monotonic (always downhill)</li>
+ * <li>No local minima exist within flats</li>
+ * <li>Flow converges toward outflow points</li>
+ * </ul>
+ * 
+ * <h3>7. Validation and Cleanup</h3> Final validation checks:
+ * <ul>
+ * <li>All flow directions point within DEM bounds</li>
+ * <li>No FLAT_UNPROCESSED markers remain</li>
+ * <li>Flow paths are consistent</li>
+ * </ul>
+ * 
+ * <h2>Key Innovations of Garbrecht & Martz</h2>
+ * 
+ * <ul>
+ * <li><b>Gradient Surface Approach:</b> Instead of arbitrary assignment,
+ * creates a synthetic slope based on surrounding terrain</li>
+ * <li><b>Component-based Processing:</b> Treats connected flats as a unit
+ * rather than cell-by-cell</li>
+ * <li><b>Monotonic Flow Enforcement:</b> Guarantees continuous downhill paths
+ * across flats</li>
+ * <li><b>Inflow/Outflow Integration:</b> Uses upstream and downstream
+ * constraints to determine flow</li>
+ * <li><b>Distance Weighting:</b> Cells closer to outlets have steeper synthetic
+ * slopes</li>
+ * </ul>
+ * 
+ * <h2>Algorithm Parameters</h2>
+ * 
+ * <table border="1">
+ * <tr>
+ * <th>Parameter</th>
+ * <th>Typical Value</th>
+ * <th>Description</th>
+ * </tr>
+ * <tr>
+ * <td>Slope Threshold</td>
+ * <td>0.001 (0.1%)</td>
+ * <td>Slopes below this are considered flat</td>
+ * </tr>
+ * <tr>
+ * <td>Min Flat Size</td>
+ * <td>4 cells</td>
+ * <td>Minimum flat area to process (noise filtering)</td>
+ * </tr>
+ * <tr>
+ * <td>Elevation Tolerance</td>
+ * <td>0.001</td>
+ * <td>Maximum elevation difference within a flat</td>
+ * </tr>
+ * <tr>
+ * <td>IDW Power</td>
+ * <td>2</td>
+ * <td>Inverse distance weighting exponent</td>
+ * </tr>
+ * </table>
+ * 
+ * <h2>Limitations and Assumptions</h2>
+ * 
+ * <ul>
+ * <li><b>Depression Preprocessing Required:</b> This algorithm assumes sinks
+ * have been filled prior to execution</li>
+ * <li><b>No Divergent Flow:</b> Like standard D8, produces single-direction
+ * flow (not multiple flow directions)</li>
+ * <li><b>Resolution Dependent:</b> Optimal slope threshold varies with DEM
+ * resolution and terrain type</li>
+ * <li><b>Computational Complexity:</b> O(N log N) for Dijkstra components, plus
+ * O(N²) for IDW interpolation</li>
+ * </ul>
+ * 
+ * <h2>References</h2>
+ * 
+ * <ul>
+ * <li>Garbrecht, J., & Martz, L. W. (1997). "The assignment of drainage
+ * direction over flat surfaces in raster digital elevation models." <i>Journal
+ * of Hydrology</i>, 193(1-4), 204-213.</li>
+ * <li>Martz, L. W., & Garbrecht, J. (1999). "An outlet breaching algorithm for
+ * the treatment of closed depressions in a raster DEM." <i>Computers &
+ * Geosciences</i>, 25(7), 835-844.</li>
+ * <li>Garbrecht, J., & Martz, L. W. (1995). "TOPAZ: An automated digital
+ * landscape analysis tool for topographic evaluation, drainage identification,
+ * watershed segmentation and subcatchment parameterization." USDA-ARS, Durant,
+ * OK.</li>
+ * </ul>
+ * 
+ * <h2>Usage Example</h2>
+ * 
+ * <pre>
+ * {@code
+ * // DEM has been preprocessed with sink filling
+ * float[][] dem = ...; // elevation data
+ * float noDataValue = -9999.0f;
+ * double cellSize = 0.00027; // 30m resolution in degrees
+ * 
+ * // Compute flow directions
+ * byte[][] flowDir = GarbrechtMartzProcessor.computeFlowDirectionGarbrechtMartz(
+ *     dem, noDataValue, cellSize
+ * );
+ * 
+ * // Use flow directions for watershed delineation, stream network extraction, etc.
+ * }
+ * </pre>
+ * 
+ * <h2>Integration with Other Hydrological Tools</h2>
+ * 
+ * This processor is designed to work with:
+ * <ul>
+ * <li><b>HydrologicProcessor.computeSlope():</b> For pre-computed slope
+ * values</li>
+ * <li><b>Sink filling algorithms:</b> Prior depression removal</li>
+ * <li><b>Flow accumulation:</b> Post-processing of flow directions</li>
+ * <li><b>Stream network extraction:</b> Using thresholded flow
+ * accumulation</li>
+ * </ul>
+ * 
+ * <h2>Implementation Notes</h2>
+ * 
+ * <ul>
+ * <li>Flow directions are encoded as bytes (0-7) following D8 convention</li>
+ * <li>NoData cells are marked with -1 and are not processed</li>
+ * <li>Flat cells are initially marked FLAT_UNPROCESSED (-2)</li>
+ * <li>The algorithm uses 8-direction connectivity for both flats and
+ * slopes</li>
+ * <li>Geographic coordinates are supported through external slope
+ * calculation</li>
+ * </ul>
+ * 
+ * @author MapNavigator Team
+ * @version 2.0
+ * @see HydrologicProcessor
+ * @since 1.0
+ */
+
+public class GarbrechtMartzProcessor {
+
+    // Flow direction encoding (same as D8 but with flat handling)
+    // 0=E, 1=NE, 2=N, 3=NW, 4=W, 5=SW, 6=S, 7=SE
+    private static final int[] DX = { 1, 1, 0, -1, -1, -1, 0, 1 };
+    private static final int[] DY = { 0, -1, -1, -1, 0, 1, 1, 1 };
+
+    // Special markers
+    private static final byte FLAT_UNPROCESSED = -2;
+    private static final byte FLAT_PROCESSING = -3;
+
+    // Component ID array for flat areas
+    private static int[][] flatComponent;
+    private static int nextComponentId;
+
+    /**
+     * Main entry point: Complete Garbrecht & Martz flow direction Assumes DEM has
+     * been pre-processed for sink filling
+     */
+    public static byte[][] computeFlowDirectionGarbrechtMartz(float[][] dem, float noDataValue, double cellSize) {
+        int height = dem.length;
+        int width = dem[0].length;
+        byte[][] flowDir = new byte[height][width];
+
+        // Step 1: Compute slope using existing method
+        System.out.println("  Step 1: Computing slope...");
+        float[][] slopeMatrix = HydrologicProcessor.computeSlope(dem, cellSize, noDataValue);
+
+        // Step 2: Initial D8 on non-flat areas
+        System.out.println("  Step 2: Initial D8 flow direction...");
+        initializeFlowDirection(dem, flowDir, slopeMatrix, noDataValue);
+
+        // Step 3: Identify and process flat areas
+        System.out.println("  Step 3: Identifying flat areas...");
+        boolean[][] isFlat = identifyFlatAreas(dem, slopeMatrix, noDataValue);
+
+        // Step 4: Build flat component map
+        System.out.println("  Step 4: Building flat component map...");
+        buildFlatComponentMap(dem, isFlat, noDataValue);
+
+        // Step 5: Process flat areas using Garbrecht & Martz method
+        System.out.println("  Step 5: Processing flat areas with Garbrecht & Martz...");
+        processFlatAreas(dem, flowDir, isFlat, noDataValue, cellSize);
+
+        // Step 6: Enforce flow continuity across flats
+        System.out.println("  Step 6: Enforcing flow continuity...");
+        enforceFlowContinuity(flowDir, isFlat, height, width);
+
+        // Step 7: Final validation
+        System.out.println("  Step 7: Validation and cleanup...");
+        validateFlowDirections(flowDir, dem, noDataValue);
+
+        return flowDir;
+    }
+
+    /**
+     * Step 2: Initialize flow direction for non-flat cells using existing slope
+     */
+    private static void initializeFlowDirection(float[][] dem, byte[][] flowDir, float[][] slopeMatrix,
+            float noDataValue) {
+        int height = dem.length;
+        int width = dem[0].length;
+        float slopeThreshold = getSlopeThreshold();
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (dem[y][x] == noDataValue) {
+                    flowDir[y][x] = -1;
+                    continue;
+                }
+
+                // Use pre-computed slope to determine if cell is flat
+                if (slopeMatrix[y][x] > slopeThreshold) {
+                    // Find steepest descent direction
+                    float maxSlope = -Float.MAX_VALUE;
+                    int bestDir = -1;
+
+                    for (int dir = 0; dir < 8; dir++) {
+                        int nx = x + DX[dir];
+                        int ny = y + DY[dir];
+
+                        if (nx >= 0 && nx < width && ny >= 0 && ny < height && dem[ny][nx] != noDataValue) {
+
+                            float dz = dem[y][x] - dem[ny][nx];
+                            if (dz > maxSlope) {
+                                maxSlope = dz;
+                                bestDir = dir;
+                            }
+                        }
+                    }
+
+                    if (bestDir != -1 && maxSlope > 0) {
+                        flowDir[y][x] = (byte) bestDir;
+                    } else {
+                        flowDir[y][x] = FLAT_UNPROCESSED;
+                    }
+                } else {
+                    flowDir[y][x] = FLAT_UNPROCESSED;
+                }
+            }
+        }
+    }
+
+    /**
+     * Get appropriate slope threshold for flat area identification
+     */
+    private static float getSlopeThreshold() {
+        // 0.1% slope (0.057°) - appropriate for most DEMs
+        // Can be adjusted based on DEM resolution
+        return 0.001f;
+    }
+
+    /**
+     * Step 3: Identify flat areas using slope threshold
+     */
+    private static boolean[][] identifyFlatAreas(float[][] dem, float[][] slopeMatrix, float noDataValue) {
+        int height = dem.length;
+        int width = dem[0].length;
+        boolean[][] isFlat = new boolean[height][width];
+
+        float slopeThreshold = getSlopeThreshold();
+
+        // Identify flat cells
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (dem[y][x] != noDataValue && slopeMatrix[y][x] <= slopeThreshold) {
+                    isFlat[y][x] = true;
+                }
+            }
+        }
+
+        // Perform connected components analysis
+        int[][] tempComponent = new int[height][width];
+        int componentId = 1;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (isFlat[y][x] && tempComponent[y][x] == 0) {
+                    floodFillComponent8Dir(dem, tempComponent, x, y, componentId++, noDataValue);
+                }
+            }
+        }
+
+        // Calculate component sizes
+        Map<Integer, Integer> componentSizes = new HashMap<>();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (tempComponent[y][x] > 0) {
+                    componentSizes.put(tempComponent[y][x], componentSizes.getOrDefault(tempComponent[y][x], 0) + 1);
+                }
+            }
+        }
+
+        // Filter out very small flat areas (noise)
+        int minFlatSize = 4; // Minimum 2x2 area
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (tempComponent[y][x] > 0 && componentSizes.get(tempComponent[y][x]) < minFlatSize) {
+                    isFlat[y][x] = false;
+                }
+            }
+        }
+
+        System.out.println("    Identified " + componentSizes.size() + " flat regions");
+        return isFlat;
+    }
+
+    /**
+     * 8-direction flood fill for flat component identification
+     */
+    private static void floodFillComponent8Dir(float[][] dem, int[][] component, int startX, int startY, int id,
+            float noDataValue) {
+        Queue<int[]> queue = new LinkedList<>();
+        queue.add(new int[] { startX, startY });
+        component[startY][startX] = id;
+        float baseElevation = dem[startY][startX];
+        float elevationTolerance = 0.001f;
+
+        int[] dx = { -1, -1, -1, 0, 0, 1, 1, 1 };
+        int[] dy = { -1, 0, 1, -1, 1, -1, 0, 1 };
+
+        while (!queue.isEmpty()) {
+            int[] cell = queue.poll();
+            int x = cell[0];
+            int y = cell[1];
+
+            for (int i = 0; i < 8; i++) {
+                int nx = x + dx[i];
+                int ny = y + dy[i];
+
+                if (nx >= 0 && nx < dem[0].length && ny >= 0 && ny < dem.length && component[ny][nx] == 0
+                        && dem[ny][nx] != noDataValue && Math.abs(dem[ny][nx] - baseElevation) <= elevationTolerance) {
+
+                    component[ny][nx] = id;
+                    queue.add(new int[] { nx, ny });
+                }
+            }
+        }
+    }
+
+    /**
+     * Step 4: Build flat component map for use in processing
+     */
+    private static void buildFlatComponentMap(float[][] dem, boolean[][] isFlat, float noDataValue) {
+        int height = dem.length;
+        int width = dem[0].length;
+        flatComponent = new int[height][width];
+        nextComponentId = 1;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (isFlat[y][x] && flatComponent[y][x] == 0) {
+                    floodFillComponent8Dir(dem, flatComponent, x, y, nextComponentId++, noDataValue);
+                }
+            }
+        }
+
+        System.out.println("    Built " + (nextComponentId - 1) + " flat components");
+    }
+
+    /**
+     * Step 5: Process flat areas using Garbrecht & Martz method
+     */
+    private static void processFlatAreas(float[][] dem, byte[][] flowDir, boolean[][] isFlat, float noDataValue,
+            double cellSize) {
+        int height = dem.length;
+        int width = dem[0].length;
+
+        // Process each flat component
+        for (int compId = 1; compId < nextComponentId; compId++) {
+            // Find inflow and outflow cells
+            List<int[]> inflows = findInflowCells(dem, flowDir, isFlat, compId);
+            List<int[]> outflows = findOutflowCells(dem, isFlat, compId, noDataValue);
+
+            if (outflows.isEmpty()) {
+                // No outflow - this is a depression (should be handled by pre-processing)
+                // Assign flow to nearest edge
+                handleNoOutflowFlat(flowDir, isFlat, compId, width, height);
+            } else if (inflows.isEmpty()) {
+                // Headwater flat - flow directly to outflow
+                assignHeadwaterFlat(flowDir, isFlat, compId, outflows);
+            } else {
+                // Regular flat with both inflows and outflows
+                processRegularFlat(dem, flowDir, isFlat, compId, inflows, outflows, cellSize);
+            }
+        }
+    }
+
+    /**
+     * Find inflow cells that drain into this flat component
+     */
+    private static List<int[]> findInflowCells(float[][] dem, byte[][] flowDir, boolean[][] isFlat, int compId) {
+        List<int[]> inflows = new ArrayList<>();
+        int height = dem.length;
+        int width = dem[0].length;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (flatComponent[y][x] == compId) {
+                    // Check all neighbors for non-flat cells that flow into this flat
+                    for (int dir = 0; dir < 8; dir++) {
+                        int nx = x + DX[dir];
+                        int ny = y + DY[dir];
+
+                        if (nx >= 0 && nx < width && ny >= 0 && ny < height && !isFlat[ny][nx]
+                                && flowDir[ny][nx] >= 0) {
+
+                            // Check if neighbor flows toward this cell
+                            int neighborDir = flowDir[ny][nx];
+                            int nnx = nx + DX[neighborDir];
+                            int nny = ny + DY[neighborDir];
+
+                            if (nnx == x && nny == y) {
+                                inflows.add(new int[] { x, y, nx, ny });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return inflows;
+    }
+
+    /**
+     * Find outflow cells where water exits this flat component
+     */
+    private static List<int[]> findOutflowCells(float[][] dem, boolean[][] isFlat, int compId, float noDataValue) {
+        List<int[]> outflows = new ArrayList<>();
+        int height = dem.length;
+        int width = dem[0].length;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (flatComponent[y][x] == compId) {
+                    float lowestElevation = Float.MAX_VALUE;
+                    int lowestX = -1, lowestY = -1;
+
+                    // Find lowest neighbor outside flat
+                    for (int dir = 0; dir < 8; dir++) {
+                        int nx = x + DX[dir];
+                        int ny = y + DY[dir];
+
+                        if (nx >= 0 && nx < width && ny >= 0 && ny < height && !isFlat[ny][nx]
+                                && dem[ny][nx] != noDataValue && dem[ny][nx] < dem[y][x]) {
+
+                            if (dem[ny][nx] < lowestElevation) {
+                                lowestElevation = dem[ny][nx];
+                                lowestX = nx;
+                                lowestY = ny;
+                            }
+                        }
+                    }
+
+                    if (lowestX != -1) {
+                        // Check if this outflow is already recorded
+                        boolean exists = false;
+                        for (int[] outflow : outflows) {
+                            if (outflow[0] == x && outflow[1] == y) {
+                                exists = true;
+                                break;
+                            }
+                        }
+                        if (!exists) {
+                            outflows.add(new int[] { x, y, lowestX, lowestY });
+                        }
+                    }
+                }
+            }
+        }
+
+        return outflows;
+    }
+
+    /**
+     * Handle flat area with no outflow (depression)
+     */
+    private static void handleNoOutflowFlat(byte[][] flowDir, boolean[][] isFlat, int compId, int width, int height) {
+        // Find the cell closest to the edge of the DEM
+        int centerX = width / 2;
+        int centerY = height / 2;
+        double minDistToEdge = Double.MAX_VALUE;
+        int bestX = -1, bestY = -1;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (flatComponent[y][x] == compId) {
+                    double distToEdge = Math.min(Math.min(x, width - 1 - x), Math.min(y, height - 1 - y));
+                    if (distToEdge < minDistToEdge) {
+                        minDistToEdge = distToEdge;
+                        bestX = x;
+                        bestY = y;
+                    }
+                }
+            }
+        }
+
+        if (bestX != -1) {
+            // Flow toward edge
+            int dx = Integer.signum(centerX - bestX);
+            int dy = Integer.signum(centerY - bestY);
+            int dir = directionToIndex(dx, dy);
+            if (dir != -1) {
+                flowDir[bestY][bestX] = (byte) dir;
+            }
+        }
+    }
+
+    /**
+     * Assign flow for headwater flat (only outflows, no inflows)
+     */
+    private static void assignHeadwaterFlat(byte[][] flowDir, boolean[][] isFlat, int compId, List<int[]> outflows) {
+        // Use Dijkstra's algorithm from outflow points
+        int height = flowDir.length;
+        int width = flowDir[0].length;
+
+        PriorityQueue<FlatCell> pq = new PriorityQueue<>((a, b) -> Float.compare(a.cost, b.cost));
+        float[][] cost = new float[height][width];
+
+        for (int y = 0; y < height; y++) {
+            Arrays.fill(cost[y], Float.MAX_VALUE);
+        }
+
+        // Initialize from outflow points
+        for (int[] outflow : outflows) {
+            int fx = outflow[0];
+            int fy = outflow[1];
+            cost[fy][fx] = 0;
+            pq.offer(new FlatCell(fx, fy, 0));
+        }
+
+        // Dijkstra propagation
+        while (!pq.isEmpty()) {
+            FlatCell current = pq.poll();
+
+            for (int dir = 0; dir < 8; dir++) {
+                int nx = current.x + DX[dir];
+                int ny = current.y + DY[dir];
+
+                if (nx >= 0 && nx < width && ny >= 0 && ny < height && flatComponent[ny][nx] == compId
+                        && flowDir[ny][nx] == FLAT_UNPROCESSED) {
+
+                    float distance = (DX[dir] != 0 && DY[dir] != 0) ? 1.414f : 1.0f;
+                    float newCost = current.cost + distance;
+
+                    if (newCost < cost[ny][nx]) {
+                        cost[ny][nx] = newCost;
+                        flowDir[ny][nx] = (byte) oppositeDirection(dir);
+                        pq.offer(new FlatCell(nx, ny, newCost));
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Process regular flat area with both inflows and outflows Core Garbrecht &
+     * Martz algorithm
+     */
+    private static void processRegularFlat(float[][] dem, byte[][] flowDir, boolean[][] isFlat, int compId,
+            List<int[]> inflows, List<int[]> outflows, double cellSize) {
+        int height = dem.length;
+        int width = dem[0].length;
+
+        // Create gradient surface using bilinear interpolation
+        float[][] gradientSurface = createGradientSurface(dem, inflows, outflows, compId);
+
+        // Assign flow directions based on gradient surface
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (flatComponent[y][x] == compId && flowDir[y][x] == FLAT_UNPROCESSED) {
+                    int bestDir = findSteepestDescentOnGradient(gradientSurface, x, y, width, height, cellSize);
+                    if (bestDir != -1) {
+                        flowDir[y][x] = (byte) bestDir;
+                    }
+                }
+            }
+        }
+
+        // Ensure flow paths reach outflow points
+        ensureFlowToOutlets(flowDir, isFlat, compId, outflows);
+    }
+
+    /**
+     * Create gradient surface across flat area using inverse distance weighting
+     */
+    private static float[][] createGradientSurface(float[][] dem, List<int[]> inflows, List<int[]> outflows,
+            int compId) {
+        int height = dem.length;
+        int width = dem[0].length;
+        float[][] gradient = new float[height][width];
+
+        // Collect control points (inflow and outflow cells)
+        List<ControlPoint> controlPoints = new ArrayList<>();
+
+        for (int[] inflow : inflows) {
+            int fx = inflow[0];
+            int fy = inflow[1];
+            controlPoints.add(new ControlPoint(fx, fy, dem[fy][fx], 1.0));
+        }
+
+        for (int[] outflow : outflows) {
+            int fx = outflow[0];
+            int fy = outflow[1];
+            controlPoints.add(new ControlPoint(fx, fy, dem[fy][fx], 2.0));
+        }
+
+        // Interpolate gradient surface using inverse distance weighting
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (flatComponent[y][x] == compId) {
+                    double totalWeight = 0;
+                    double weightedElev = 0;
+
+                    for (ControlPoint cp : controlPoints) {
+                        double dist = Math.hypot(x - cp.x, y - cp.y);
+                        if (dist < 0.001) {
+                            weightedElev = cp.elevation;
+                            totalWeight = 1;
+                            break;
+                        }
+                        double weight = cp.weight / (dist * dist);
+                        weightedElev += weight * cp.elevation;
+                        totalWeight += weight;
+                    }
+
+                    if (totalWeight > 0) {
+                        gradient[y][x] = (float) (weightedElev / totalWeight);
+                    } else {
+                        gradient[y][x] = dem[y][x];
+                    }
+                }
+            }
+        }
+
+        return gradient;
+    }
+
+    /**
+     * Find steepest descent direction on gradient surface
+     */
+    private static int findSteepestDescentOnGradient(float[][] gradient, int x, int y, int width, int height,
+            double cellSize) {
+        float maxSlope = -Float.MAX_VALUE;
+        int bestDir = -1;
+
+        for (int dir = 0; dir < 8; dir++) {
+            int nx = x + DX[dir];
+            int ny = y + DY[dir];
+
+            if (nx >= 0 && nx < width && ny >= 0 && ny < height && !Float.isNaN(gradient[ny][nx])) {
+
+                float dz = gradient[y][x] - gradient[ny][nx];
+                float distance = (DX[dir] != 0 && DY[dir] != 0) ? (float) Math.sqrt(2) : 1.0f;
+                float slope = dz / distance;
+
+                if (slope > maxSlope) {
+                    maxSlope = slope;
+                    bestDir = dir;
+                }
+            }
+        }
+
+        return bestDir;
+    }
+
+    /**
+     * Ensure all flow paths eventually reach outflow points
+     */
+    private static void ensureFlowToOutlets(byte[][] flowDir, boolean[][] isFlat, int compId, List<int[]> outflows) {
+        int height = flowDir.length;
+        int width = flowDir[0].length;
+
+        // Mark outflow cells
+        boolean[][] isOutflow = new boolean[height][width];
+        for (int[] outflow : outflows) {
+            isOutflow[outflow[1]][outflow[0]] = true;
+        }
+
+        // Propagate flow from outflow points backward
+        boolean changed;
+        int maxIterations = 50;
+        int iter = 0;
+
+        do {
+            changed = false;
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    if (flatComponent[y][x] == compId && !isOutflow[y][x] && flowDir[y][x] >= 0) {
+                        int dir = flowDir[y][x];
+                        int nx = x + DX[dir];
+                        int ny = y + DY[dir];
+
+                        // If pointing to unassigned flat, redirect
+                        if (nx >= 0 && nx < width && ny >= 0 && ny < height && flatComponent[ny][nx] == compId
+                                && flowDir[ny][nx] == FLAT_UNPROCESSED) {
+
+                            // Find best direction toward nearest outflow
+                            double minDist = Double.MAX_VALUE;
+                            int bestDir = -1;
+
+                            for (int[] outflow : outflows) {
+                                int ox = outflow[2];
+                                int oy = outflow[3];
+                                double dist = Math.hypot(x - ox, y - oy);
+
+                                if (dist < minDist) {
+                                    minDist = dist;
+                                    int dx = Integer.signum(ox - x);
+                                    int dy = Integer.signum(oy - y);
+                                    bestDir = directionToIndex(dx, dy);
+                                }
+                            }
+
+                            if (bestDir != -1) {
+                                flowDir[y][x] = (byte) bestDir;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+            }
+            iter++;
+        } while (changed && iter < maxIterations);
+    }
+
+    /**
+     * Step 6: Enforce flow continuity across flat areas
+     */
+    private static void enforceFlowContinuity(byte[][] flowDir, boolean[][] isFlat, int height, int width) {
+        boolean changed;
+        int maxIterations = 100;
+        int iter = 0;
+
+        do {
+            changed = false;
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    if (isFlat[y][x] && flowDir[y][x] >= 0) {
+                        int dir = flowDir[y][x];
+                        int nx = x + DX[dir];
+                        int ny = y + DY[dir];
+
+                        if (nx >= 0 && nx < width && ny >= 0 && ny < height && isFlat[ny][nx]
+                                && flowDir[ny][nx] == FLAT_UNPROCESSED) {
+
+                            // Propagate flow direction
+                            flowDir[ny][nx] = flowDir[y][x];
+                            changed = true;
+                        }
+                    }
+                }
+            }
+            iter++;
+        } while (changed && iter < maxIterations);
+
+        // Final pass: assign default directions to any remaining unprocessed flats
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (isFlat[y][x] && flowDir[y][x] == FLAT_UNPROCESSED) {
+                    // Default to east
+                    flowDir[y][x] = 0;
+                }
+            }
+        }
+    }
+
+    /**
+     * Step 7: Validate and fix any remaining issues
+     */
+    private static void validateFlowDirections(byte[][] flowDir, float[][] dem, float noDataValue) {
+        int height = flowDir.length;
+        int width = flowDir[0].length;
+        int invalidCount = 0;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (dem[y][x] != noDataValue && flowDir[y][x] >= 0) {
+                    int dir = flowDir[y][x];
+                    int nx = x + DX[dir];
+                    int ny = y + DY[dir];
+
+                    // Check if flow direction points outside DEM
+                    if (nx < 0 || nx >= width || ny < 0 || ny >= height) {
+                        // Find valid direction
+                        flowDir[y][x] = findValidDirection(x, y, width, height);
+                        invalidCount++;
+                    }
+                }
+            }
+        }
+
+        if (invalidCount > 0) {
+            System.out.println("    Fixed " + invalidCount + " invalid flow directions");
+        }
+    }
+
+    // Helper methods
+
+    private static int oppositeDirection(int dir) {
+        return (dir + 4) % 8;
+    }
+
+    private static int directionToIndex(int dx, int dy) {
+        if (dx == 1 && dy == 0) {
+            return 0;
+        }
+        if (dx == 1 && dy == -1) {
+            return 1;
+        }
+        if (dx == 0 && dy == -1) {
+            return 2;
+        }
+        if (dx == -1 && dy == -1) {
+            return 3;
+        }
+        if (dx == -1 && dy == 0) {
+            return 4;
+        }
+        if (dx == -1 && dy == 1) {
+            return 5;
+        }
+        if (dx == 0 && dy == 1) {
+            return 6;
+        }
+        if (dx == 1 && dy == 1) {
+            return 7;
+        }
+        return -1;
+    }
+
+    private static byte findValidDirection(int x, int y, int width, int height) {
+        for (int dir = 0; dir < 8; dir++) {
+            int nx = x + DX[dir];
+            int ny = y + DY[dir];
+            if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
+                return (byte) dir;
+            }
+        }
+        return 0;
+    }
+
+    // Helper classes
+
+    static class FlatCell {
+        int x, y;
+        float cost;
+
+        FlatCell(int x, int y, float cost) {
+            this.x = x;
+            this.y = y;
+            this.cost = cost;
+        }
+    }
+
+    static class ControlPoint {
+        int x, y;
+        float elevation;
+        double weight;
+
+        ControlPoint(int x, int y, float elevation, double weight) {
+            this.x = x;
+            this.y = y;
+            this.elevation = elevation;
+            this.weight = weight;
+        }
+    }
+}

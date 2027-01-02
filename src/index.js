@@ -45,7 +45,7 @@ export { getNeighborDistances, computeDownslopeDirs, traverseUpstream } from './
 export { removeSinks } from './algorithms/hydrology/RemoveSinksAlgorithm.js';
 export { findOutletsAndSinks } from './algorithms/hydrology/FindOutletsAndSinksAlgorithm.js';
 export { reconditionDEM } from './algorithms/hydrology/ReconditioningDEMAlgorithm.js';
-export { computeFlowDirection } from './algorithms/hydrology/FlowDirectionAlgorithm.js';
+export { computeFlowDirection, resolveFlatsGarbrechtMartz } from './algorithms/hydrology/FlowDirectionAlgorithm.js';
 export { computeFlowAccumD8 } from './algorithms/hydrology/FlowAccumD8Algorithm.js';
 export { computeFlowAccumMFD } from './algorithms/hydrology/FlowAccumMFDAlgorithm.js';
 export { extractChannelNetwork } from './algorithms/hydrology/ChannelNetworkAlgorithm.js';

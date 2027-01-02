@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "description": "Zero-dependency pure JavaScript raster analysis library (terrain, hydrology, algebra, interpolation, focal/zonal stats) for browser, Web Workers, and Node.js.",
   "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check maculraster.js",
+    "lint": "node --check server.js && node --check maculraster.js && node --check src/index.js"
+  },
   "main": "./maculraster.js",
   "module": "./maculraster.js",
   "browser": "./maculraster.min.js",
@@ -41,5 +47,7 @@
     "idw"
   ],
   "license": "Apache-2.0",
-  "dependencies": {}
+  "dependencies": {
+    "express": "^5.3.0"
+  }
 }
