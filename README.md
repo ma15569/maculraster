@@ -4,6 +4,13 @@
 
 Derived from [RasterTools 4.0](https://sourceforge.net/p/opensit/code/HEAD/tree/Projects/OpenJUMP/RasterTools%204.0/RasterTools%20Libraries/rasterTools/), stripped of all non-Apache-2.0 code and with zero dependencies on DOM, Canvas, Swing, OpenJUMP, color palettes, localization (i18n), or GeoTIFF I/O.
 
+## Live Demo
+
+Try `maculraster.js` interactively in the browser (terrain analysis, hillshade, hydrology, viewshed, interpolation, and raster algebra):
+
+- **[Open interactive demo](https://maculraster-demo.ai.studio)**
+
+
 ## Distributed Files
 
 | File | Format | Recommended Use |
